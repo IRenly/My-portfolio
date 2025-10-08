@@ -1,37 +1,325 @@
-<header class="flex justify-between items-center py-5 w-full xl:w-[1120px] mx-auto px-5">
-    <!-- Logo o Título -->
-    <div class="text-xl font-bold flex gap-x-5">Mi Portafolio<img src="/favicon.svg" alt="logo"/></div>
-    
+<header class="sticky top-0 z-50 w-full">
+  <div class="flex justify-center items-center fixed top-3 w-full z-50 px-4" style="z-index: 9999;">
+    <!-- Desktop Header -->
+    <div class="hidden lg:flex items-center gap-4">
+      <!-- Navegación principal - Desktop -->
+      <nav class="p-2 rounded-2xl bg-gradient-to-b from-background/80 to-background/40 backdrop-blur-lg border border-white/15 shadow-lg relative nav-container-pulse">
+        <!-- Glow effect del nav -->
+        <div class="absolute -inset-2 bg-gradient-to-r from-cyan-400/20 via-fuchsia-400/20 to-amber-400/20 rounded-3xl z-0 pointer-events-none opacity-0 transition-opacity duration-500 group-hover:opacity-100"></div>
+        
+        <ul class="flex items-center gap-2 relative z-10">
+          <!-- Inicio -->
+          <li class="relative nav-item-enter">
+            <div class="block rounded-xl overflow-visible group relative nav-3d-container">
+              <!-- Glow effect individual -->
+              <div class="absolute inset-0 z-0 pointer-events-none nav-glow-cyan opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-150"></div>
+              
+              <a href="/" class="flex items-center gap-2 px-4 py-2 relative z-10 bg-transparent text-white/70 group-hover:text-white transition-colors rounded-xl nav-3d-item">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 transition-colors duration-300 group-hover:text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l-2 2l9 7l9-7l-2-2"/><path d="M9 21V9l-5-4l8-3l8 3l-5 4v12"/></svg>
+                <span>Inicio</span>
+              </a>
+            </div>
+          </li>
 
-    <!-- Botón de menú hamburguesa -->
-    <button id="menu-toggle" class="block md:hidden">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <!-- Experiencia -->
+          <li class="relative nav-item-enter">
+            <div class="block rounded-xl overflow-visible group relative nav-3d-container">
+              <div class="absolute inset-0 z-0 pointer-events-none nav-glow-fuchsia opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-150"></div>
+              
+              <a href="#experiencia" class="flex items-center gap-2 px-4 py-2 relative z-10 bg-transparent text-white/70 group-hover:text-white transition-colors rounded-xl nav-3d-item">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 transition-colors duration-300 group-hover:text-fuchsia-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/><path d="M20 13V7H4v6"/><path d="M2 13h20"/><path d="M6 16v3"/><path d="M10 16v3"/><path d="M14 16v3"/><path d="M18 16v3"/></svg>
+                <span>Experiencia</span>
+              </a>
+            </div>
+          </li>
+
+          <!-- Proyectos -->
+          <li class="relative nav-item-enter">
+            <div class="block rounded-xl overflow-visible group relative nav-3d-container">
+              <div class="absolute inset-0 z-0 pointer-events-none nav-glow-amber opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-150"></div>
+              
+              <a href="#proyectos" class="flex items-center gap-2 px-4 py-2 relative z-10 bg-transparent text-white/70 group-hover:text-white transition-colors rounded-xl nav-3d-item">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 transition-colors duration-300 group-hover:text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+                <span>Proyectos</span>
+              </a>
+            </div>
+          </li>
+
+          <!-- Achievements -->
+          <li class="relative nav-item-enter">
+            <div class="block rounded-xl overflow-visible group relative nav-3d-container">
+              <div class="absolute inset-0 z-0 pointer-events-none nav-glow-emerald opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-150"></div>
+              
+              <a href="#achievements" class="flex items-center gap-2 px-4 py-2 relative z-10 bg-transparent text-white/70 group-hover:text-white transition-colors rounded-xl nav-3d-item">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 transition-colors duration-300 group-hover:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21l-1.25.5c-.5.2-1.28.2-1.78 0l-1.25-.5A1.25 1.25 0 0 1 4 17v-2.34"/><path d="M14 14.66V17c0 .55.47.98.97 1.21l1.25.5c.5.2 1.28.2 1.78 0l1.25-.5c.5-.23.97-.66.97-1.21v-2.34"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                <span>Achievements</span>
+              </a>
+            </div>
+          </li>
+
+          <!-- Sobre mí -->
+          <li class="relative nav-item-enter">
+            <div class="block rounded-xl overflow-visible group relative nav-3d-container">
+              <div class="absolute inset-0 z-0 pointer-events-none nav-glow-rose opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-150"></div>
+              
+              <a href="#sobre-mi" class="flex items-center gap-2 px-4 py-2 relative z-10 bg-transparent text-white/70 group-hover:text-white transition-colors rounded-xl nav-3d-item">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 transition-colors duration-300 group-hover:text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/></svg>
+                <span>Sobre mí</span>
+              </a>
+            </div>
+          </li>
+
+          <!-- Contacto -->
+          <li class="relative nav-item-enter">
+            <div class="block rounded-xl overflow-visible group relative nav-3d-container">
+              <div class="absolute inset-0 z-0 pointer-events-none nav-glow-cyan opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-150"></div>
+              
+              <a href="#contacto" class="flex items-center gap-2 px-4 py-2 relative z-10 bg-transparent text-white/70 group-hover:text-white transition-colors rounded-xl nav-3d-item">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 transition-colors duration-300 group-hover:text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9 6l9-6"/><path d="M21 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7"/></svg>
+                <span>Contacto</span>
+              </a>
+            </div>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Selector de idioma - Desktop -->
+      <nav class="p-2 rounded-2xl bg-gradient-to-b from-background/80 to-background/40 backdrop-blur-lg border border-white/15 shadow-lg relative nav-container-pulse">
+        <div class="absolute -inset-2 bg-gradient-to-r from-purple-400/20 to-indigo-400/20 rounded-3xl z-0 pointer-events-none opacity-0 transition-opacity duration-500 group-hover:opacity-100"></div>
+        
+        <div class="relative z-10">
+          <div class="language-selector relative">
+            <button id="language-toggle" class="flex items-center gap-2 px-4 py-2 relative z-10 bg-transparent text-white/70 hover:text-white transition-colors rounded-xl nav-3d-item">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 transition-colors duration-300 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              <span class="text-sm font-medium">ES</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 language-chevron transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6l6-6"/></svg>
+            </button>
+            
+            <!-- Dropdown flotante: posicionamiento absoluto alineado al contenedor -->
+            <div id="language-dropdown" class="absolute top-full left-[-0.5rem] mt-4 w-64 rounded-xl bg-gradient-to-b from-background/95 to-background/80 backdrop-blur-lg border border-white/15 shadow-lg overflow-hidden opacity-0 invisible transform scale-95 transition-all duration-300 origin-top-left">
+              <a href="#" class="block px-4 py-3 text-white/80 hover:text-white hover:bg-white/10 transition-all duration-200 border-b border-white/15" data-lang="es">
+                <div class="flex items-center gap-2 mb-1">
+                  <div class="w-5 h-4 bg-gradient-to-r from-red-500 to-yellow-500 rounded-sm flex items-center justify-center text-[10px] font-bold text-white">ES</div>
+                  <div class="font-medium">Español</div>
+                </div>
+                <div class="text-xs text-white/60">Contenido y UI en español</div>
+              </a>
+              <a href="#" class="block px-4 py-3 text-white/80 hover:text-white hover:bg-white/10 transition-all duration-200" data-lang="en">
+                <div class="flex items-center gap-2 mb-1">
+                  <div class="w-5 h-4 bg-gradient-to-r from-cyan-500 to-fuchsia-500 rounded-sm flex items-center justify-center text-[10px] font-bold text-white">EN</div>
+                  <div class="font-medium">English</div>
+                </div>
+                <div class="text-xs text-white/60">Content and UI in English</div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+    </div>
+
+    <!-- Mobile Header -->
+    <div class="flex lg:hidden items-center justify-between w-full max-w-sm">
+      <!-- Botón Menú Hamburguesa / X -->
+      <button id="menu-toggle" class="p-3 rounded-2xl bg-gradient-to-b from-background/80 to-background/40 backdrop-blur-lg border border-white/15 shadow-lg text-white/70 hover:text-white transition-colors">
+        <!-- Hamburguesa -->
+        <svg id="icon-hamburger" class="w-5 h-5 block" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
         </svg>
+        <!-- X -->
+        <svg id="icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
     </button>
+    </div>
+  </div>
 
-        <!-- Menú de navegación -->
-    <nav id="menu" class="hidden md:flex flex-col md:flex-row gap-x-5 opacity-90 absolute md:static top-16 left-0 w-full bg-[#000000] md:bg-transparent md:w-auto shadow-md md:shadow-none p-5 md:p-0 text-white">
-        <a href="/" class="block py-2 px-4 md:inline hover:bg-[#292929] rounded">Inicio</a>
-        <a href="#experiencia" class="block py-2 px-4 md:inline hover:bg-[#292929] rounded">Experiencia</a>
-        <a href="#proyectos" class="block py-2 px-4 md:inline hover:bg-[#292929] rounded">Proyectos</a>
-        <a href="#sobre-mi" class="block py-2 px-4 md:inline hover:bg-[#292929] rounded">Sobre mí</a>
-        <a href="#contacto" class="block py-2 px-4 md:inline hover:bg-[#292929] rounded">Contacto</a>
+  <!-- Mobile Menu Overlay -->
+  <div id="menu" class="hidden lg:hidden fixed inset-0 z-40">
+    <div class="absolute inset-0 bg-black/20 backdrop-blur-sm"></div>
+    <nav class="absolute top-20 left-4 right-4 p-4 rounded-2xl bg-gradient-to-b from-background/95 to-background/80 backdrop-blur-lg border border-white/15 shadow-lg">
+      <ul class="space-y-2 animate-stagger">
+        <li>
+          <a href="/" class="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:text-white hover:bg-white/5 transition-all duration-200">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l-2 2l9 7l9-7l-2-2"/><path d="M9 21V9l-5-4l8-3l8 3l-5 4v12"/></svg>
+            <span class="font-medium">Inicio</span>
+          </a>
+        </li>
+        <li>
+          <a href="#experiencia" class="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:text-white hover:bg-white/5 transition-all duration-200">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-fuchsia-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/><path d="M20 13V7H4v6"/><path d="M2 13h20"/><path d="M6 16v3"/><path d="M10 16v3"/><path d="M14 16v3"/><path d="M18 16v3"/></svg>
+            <span class="font-medium">Experiencia</span>
+          </a>
+        </li>
+        <li>
+          <a href="#proyectos" class="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:text-white hover:bg-white/5 transition-all duration-200">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+            <span class="font-medium">Proyectos</span>
+          </a>
+        </li>
+        <li>
+          <a href="#achievements" class="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:text-white hover:bg-white/5 transition-all duration-200">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21l-1.25.5c-.5.2-1.28.2-1.78 0l-1.25-.5A1.25 1.25 0 0 1 4 17v-2.34"/><path d="M14 14.66V17c0 .55.47.98.97 1.21l1.25.5c.5.2 1.28.2 1.78 0l1.25-.5c.5-.23.97-.66.97-1.21v-2.34"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            <span class="font-medium">Achievements</span>
+          </a>
+        </li>
+        <li>
+          <a href="#sobre-mi" class="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:text-white hover:bg-white/5 transition-all duration-200">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/></svg>
+            <span class="font-medium">Sobre mí</span>
+          </a>
+        </li>
+        <li>
+          <a href="#contacto" class="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:text-white hover:bg-white/5 transition-all duration-200">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9 6l9-6"/><path d="M21 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7"/></svg>
+            <span class="font-medium">Contacto</span>
+          </a>
+        </li>
+      </ul>
+      
+      <!-- Selector de idioma - Mobile (pills inline, no dropdown) -->
+      <div class="mt-6 pt-4 border-t border-white/10">
+        <div class="flex items-center justify-center gap-2">
+          <button data-lang="es" class="flex items-center gap-2 px-4 py-2 rounded-xl text-white/80 hover:text-white hover:bg-white/5 transition-all duration-200 font-medium text-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span>Español</span>
+          </button>
+          <button data-lang="en" class="flex items-center gap-2 px-4 py-2 rounded-xl text-white/80 hover:text-white hover:bg-white/5 transition-all duration-200 font-medium text-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span>English</span>
+          </button>
+        </div>
+      </div>
     </nav>
-
+  </div>
 </header>
 
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         const menuToggle = document.getElementById("menu-toggle");
+        const menuClose = document.getElementById("menu-close");
         const menu = document.getElementById("menu");
+        const iconHamb = document.getElementById('icon-hamburger');
+        const iconClose = document.getElementById('icon-close');
 
+        // Selector de idioma
+        const languageToggle = document.getElementById("language-toggle");
+        const languageDropdown = document.getElementById("language-dropdown");
+
+        const closeMobileMenu = () => {
+            if (!menu) return;
+            menu.classList.add("hidden");
+            iconHamb?.classList.remove('hidden');
+            iconClose?.classList.add('hidden');
+        };
+
+        const openMenu = () => {
+            if (!menu) return;
+            menu.classList.remove("hidden");
+            iconHamb?.classList.add('hidden');
+            iconClose?.classList.remove('hidden');
+        };
+
+        // Función para seleccionar idioma
+        const selectLanguage = (lang: string) => {
+            // Actualizar el texto del botón principal
+            const mainButton = languageToggle?.querySelector("span");
+            if (mainButton) {
+                mainButton.textContent = lang.toUpperCase();
+            }
+            
+            // Cerrar dropdown
+            if (languageDropdown) {
+                languageDropdown.classList.add('opacity-0', 'invisible', 'scale-95');
+                languageDropdown.classList.remove('opacity-100', 'visible', 'scale-100');
+                const chevron = languageToggle?.querySelector('.language-chevron');
+                chevron?.classList.remove('rotate-180');
+            }
+            
+            // Aquí se puede agregar la funcionalidad de cambio de idioma
+            console.log(`Idioma seleccionado: ${lang}`);
+        };
+
+        // Event listeners para menú móvil
         if (menuToggle && menu) {  
+            // Toggle menú
             menuToggle.addEventListener("click", () => {
-                menu.classList.toggle("hidden");
+                const isHidden = menu.classList.contains('hidden');
+                if (isHidden) openMenu(); else closeMobileMenu();
+            });
+
+            // Cerrar menú al hacer clic en un enlace (móvil)
+            const menuLinks = menu.querySelectorAll("a");
+            menuLinks.forEach(link => {
+                link.addEventListener("click", () => {
+                    if (window.innerWidth < 1024) {
+                        closeMobileMenu();
+                    }
+                });
+            });
+
+            // Cerrar menú al redimensionar a desktop
+            window.addEventListener("resize", () => {
+                if (window.innerWidth >= 1024) {
+                    menu.classList.add("hidden");
+                }
             });
         } else {
             console.error("Elementos del menú no encontrados");
         }
+
+        // Event listeners para selector de idioma
+        if (languageToggle && languageDropdown) {
+            const chevron = languageToggle.querySelector('.language-chevron');
+            languageToggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isVisible = languageDropdown.classList.contains('opacity-100');
+                
+                if (!isVisible) {
+                    // Abrir dropdown
+                    languageDropdown.classList.remove('opacity-0', 'invisible', 'scale-95');
+                    languageDropdown.classList.add('opacity-100', 'visible', 'scale-100');
+                    chevron?.classList.add('rotate-180');
+                } else {
+                    // Cerrar dropdown
+                    languageDropdown.classList.add('opacity-0', 'invisible', 'scale-95');
+                    languageDropdown.classList.remove('opacity-100', 'visible', 'scale-100');
+                    chevron?.classList.remove('rotate-180');
+                }
+            });
+        }
+
+        // Mobile pills: selección directa
+        document.querySelectorAll('#menu [data-lang]')?.forEach((el) => {
+          el.addEventListener('click', (e) => {
+            e.preventDefault();
+            const lang = (e.currentTarget as HTMLElement).getAttribute('data-lang');
+            if (lang) selectLanguage(lang);
+            closeMobileMenu();
+          });
+        });
+
+        // Event listeners para opciones de idioma (soporta <a> y <div>)
+        document.querySelectorAll('[data-lang]')?.forEach((el) => {
+            el.addEventListener('click', (e) => {
+                e.preventDefault();
+                const lang = (e.currentTarget as HTMLElement).getAttribute('data-lang');
+                if (lang) selectLanguage(lang);
+            });
+        });
+
+        // Cerrar dropdowns al hacer clic fuera
+        document.addEventListener("click", (e) => {
+            const target = e.target as Element;
+            if (!target.closest(".language-selector") && languageDropdown) {
+                languageDropdown.classList.add('opacity-0', 'invisible', 'scale-95');
+                languageDropdown.classList.remove('opacity-100', 'visible', 'scale-100');
+                const chevron = languageToggle?.querySelector('.language-chevron');
+                chevron?.classList.remove('rotate-180');
+            }
+        });
+
+        // Función global para cerrar menú desde onclick
+        (window as any).closeMobileMenu = closeMobileMenu;
     });
 </script>
