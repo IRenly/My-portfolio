@@ -1,0 +1,396 @@
+---
+// Este componente mostrará la canción que estás escuchando en tiempo real
+---
+
+<div id="spotify-now-playing" class="spotify-container">
+    <div class="spotify-loading">
+        <div class="spinner"></div>
+        <span class="text-white/60 text-sm">Cargando música...</span>
+    </div>
+</div>
+
+<script>
+    function formatTime(ms: number): string {
+        const minutes = Math.floor(ms / 60000);
+        const seconds = Math.floor((ms % 60000) / 1000);
+        return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    async function updateNowPlaying() {
+        try {
+        const response = await fetch('/api/spotify/now-playing.json');
+        const data = await response.json();
+        
+        const container = document.getElementById('spotify-now-playing');
+        if (!container) return;
+
+        if (!data.isPlaying) {
+            container.innerHTML = `
+            <div class="spotify-not-playing">
+                <div class="spotify-icon-wrapper">
+                <svg class="spotify-icon-large" viewBox="0 0 24 24" fill="currentColor">
+                    <circle cx="12" cy="12" r="10" fill="#1DB954" opacity="0.2"/>
+                    <path d="M16.5 10.5c-2.5-1.5-6.5-1.5-9 0M15 13.5c-2-1.2-5-1.2-7 0M13.5 16.5c-1.5-0.9-3.5-0.9-5 0" stroke="#1DB954" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+                </svg>
+                </div>
+                <p class="not-playing-text">No estoy escuchando nada ahora</p>
+            </div>
+            `;
+            return;
+        }
+
+        const progressPercent = (data.progress / data.duration) * 100;
+        const currentTime = formatTime(data.progress);
+        const totalTime = formatTime(data.duration);
+
+        container.innerHTML = `
+            <div class="spotify-player">
+            <div class="player-top">
+                <a href="${data.songUrl}" target="_blank" rel="noopener" class="album-link">
+                <img src="${data.albumImageUrl}" alt="${data.album}" class="album-art" />
+                </a>
+                <div class="track-info">
+                <a href="${data.songUrl}" target="_blank" rel="noopener" class="track-name" title="${data.title}">
+                    ${data.title}
+                </a>
+                <div class="artist-name" title="${data.artist}">${data.artist}</div>
+                </div>
+                <a href="${data.songUrl}" target="_blank" rel="noopener" class="spotify-icon-link">
+                <svg class="spotify-logo" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z" fill="#1DB954"/>
+                </svg>
+                </a>
+            </div>
+            <div class="progress-section">
+                <span class="time-stamp time-current">${currentTime}</span>
+                <div class="progress-track">
+                <div class="progress-bar" style="width: ${progressPercent}%" data-progress="${data.progress}" data-duration="${data.duration}"></div>
+                </div>
+                <span class="time-stamp time-total">${totalTime}</span>
+            </div>
+            </div>
+        `;
+        } catch (error) {
+        console.error('Error fetching Spotify data:', error);
+        const container = document.getElementById('spotify-now-playing');
+        if (container) {
+            container.innerHTML = `
+            <div class="spotify-error">
+                <p class="text-red-400 text-sm">Error al cargar la música</p>
+            </div>
+            `;
+        }
+        }
+    }
+
+    // Función para animar la barra de progreso en tiempo real
+    let animationFrameId: number | null = null;
+    
+    function animateProgress() {
+        if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        }
+        
+        const progressBar = document.querySelector('.progress-bar') as HTMLElement | null;
+        const currentTimeEl = document.querySelector('.time-current') as HTMLElement | null;
+        
+        if (!progressBar || !currentTimeEl) return;
+        
+        const progress = parseInt(progressBar.dataset.progress || '0');
+        const duration = parseInt(progressBar.dataset.duration || '0');
+        
+        if (duration === 0) return;
+        
+        let currentProgress = progress;
+        const startTime = Date.now();
+        
+        function updateProgressBar() {
+        if (!progressBar || !currentTimeEl) return;
+        
+        const elapsed = Date.now() - startTime;
+        currentProgress = progress + elapsed;
+        
+        if (currentProgress >= duration) {
+            // Canción terminó, actualizar
+            updateNowPlaying();
+            return;
+        }
+        
+        const percent = (currentProgress / duration) * 100;
+        progressBar.style.width = `${percent}%`;
+        currentTimeEl.textContent = formatTime(currentProgress);
+        
+        animationFrameId = requestAnimationFrame(updateProgressBar);
+        }
+        
+        animationFrameId = requestAnimationFrame(updateProgressBar);
+    }
+
+    // Actualizar datos cada 5 segundos
+    updateNowPlaying().then(() => {
+        animateProgress();
+    });
+    
+    setInterval(() => {
+        updateNowPlaying().then(() => {
+        animateProgress();
+        });
+    }, 5000);
+</script>
+
+<style>
+    .spotify-container {
+        width: 100%;
+    }
+
+    /* Loading State */
+    .spotify-loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 16px;
+    }
+
+    .spinner {
+        width: 20px;
+        height: 20px;
+        border: 2px solid rgba(29, 185, 84, 0.2);
+        border-top-color: #1DB954;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* Not Playing State */
+    .spotify-not-playing {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        gap: 10px;
+    }
+
+    .spotify-icon-wrapper {
+        position: relative;
+    }
+
+    .spotify-icon-large {
+        width: 40px;
+        height: 40px;
+    }
+
+    .not-playing-text {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    /* Main Spotify Player - Discord Style */
+    .spotify-player {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+    }
+
+    /* Top Row: Album + Info + Logo */
+    .player-top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    /* Album Art */
+    .album-link {
+        display: block;
+        width: 48px;
+        height: 48px;
+        border-radius: 4px;
+        overflow: hidden;
+        flex-shrink: 0;
+        transition: opacity 0.2s ease;
+    }
+
+    .album-link:hover {
+        opacity: 0.8;
+    }
+
+    .album-art {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    /* Track Info */
+    .track-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .track-name {
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        transition: color 0.2s ease;
+        line-height: 1.3;
+    }
+
+    .track-name:hover {
+        color: #1DB954;
+        text-decoration: underline;
+    }
+
+    .artist-name {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 12px;
+        font-weight: 500;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        line-height: 1.3;
+    }
+
+    /* Spotify Icon */
+    .spotify-icon-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+        transition: transform 0.2s ease;
+    }
+
+    .spotify-icon-link:hover {
+        transform: scale(1.15);
+    }
+
+    .spotify-logo {
+        width: 100%;
+        height: 100%;
+        opacity: 0.8;
+        transition: opacity 0.2s ease;
+    }
+
+    .spotify-icon-link:hover .spotify-logo {
+        opacity: 1;
+    }
+
+    /* Progress Section */
+    .progress-section {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .time-stamp {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 11px;
+        font-weight: 500;
+        min-width: 36px;
+        font-variant-numeric: tabular-nums;
+        flex-shrink: 0;
+    }
+
+    .time-current {
+        text-align: left;
+    }
+
+    .time-total {
+        text-align: right;
+    }
+
+    /* Progress Track */
+    .progress-track {
+        flex: 1;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 2px;
+        overflow: visible;
+        position: relative;
+        cursor: pointer;
+        transition: height 0.2s ease;
+    }
+
+    .progress-track:hover {
+        height: 6px;
+    }
+
+    .progress-bar {
+        height: 100%;
+        background: #1DB954;
+        border-radius: 2px;
+        position: relative;
+        transition: none;
+    }
+
+    .progress-bar::after {
+        content: '';
+        position: absolute;
+        right: -1px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 0;
+        height: 0;
+        background: white;
+        border-radius: 50%;
+        opacity: 0;
+        transition: all 0.2s ease;
+    }
+
+    .progress-track:hover .progress-bar::after {
+        width: 10px;
+        height: 10px;
+        opacity: 1;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Error State */
+    .spotify-error {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+        .album-link {
+        width: 44px;
+        height: 44px;
+        }
+
+        .track-name {
+        font-size: 13px;
+        }
+
+        .artist-name {
+        font-size: 11px;
+        }
+
+        .time-stamp {
+        font-size: 10px;
+        min-width: 32px;
+        }
+
+        .spotify-icon-link {
+        width: 18px;
+        height: 18px;
+        }
+    }
+</style>
