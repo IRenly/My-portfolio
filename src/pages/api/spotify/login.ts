@@ -5,6 +5,8 @@ const redirect_uri = 'http://localhost:4321/api/spotify/callback';
 
 const scope = 'user-read-currently-playing user-read-playback-state';
 
+export const prerender = false;
+
 export const GET: APIRoute = async () => {
     const params = new URLSearchParams({
         response_type: 'code',
