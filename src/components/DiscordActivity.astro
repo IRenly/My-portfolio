@@ -1,0 +1,532 @@
+---
+// Discord Activity Component
+// Muestra la actividad actual de Discord (juegos, streaming, etc.)
+---
+
+<div id="discord-activity-container"></div>
+
+<script>
+  import { formatDuration, getAssetURL } from '../lib/discord';
+
+  // Clave para localStorage
+  const LAST_ACTIVITY_KEY = 'discord_last_activity';
+
+  // Guardar última actividad en localStorage
+  function saveLastActivity(activity: any) {
+    try {
+      localStorage.setItem(LAST_ACTIVITY_KEY, JSON.stringify({
+        activity,
+        savedAt: Date.now()
+      }));
+    } catch (error) {
+      // Error guardando actividad
+    }
+  }
+
+  // Obtener última actividad de localStorage
+  function getLastActivity() {
+    try {
+      const saved = localStorage.getItem(LAST_ACTIVITY_KEY);
+      if (!saved) return null;
+      
+      const parsed = JSON.parse(saved);
+      // Solo usar si se guardó en las últimas 24 horas
+      const dayInMs = 24 * 60 * 60 * 1000;
+      if (Date.now() - parsed.savedAt > dayInMs) {
+        localStorage.removeItem(LAST_ACTIVITY_KEY);
+        return null;
+      }
+      
+      return parsed.activity;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  async function loadDiscordActivity() {
+    const container = document.getElementById('discord-activity-container');
+    if (!container) return;
+
+    try {
+      const response = await fetch('/api/discord/activity.json');
+      const data = await response.json();
+
+      // Si hay actividad actual, guardarla y mostrarla
+      if (data.isActive && data.activity) {
+        saveLastActivity(data.activity);
+        renderActivity(container, data.activity, data.status, true);
+        return;
+      }
+
+      // No hay actividad actual, intentar mostrar la última
+      const lastActivity = getLastActivity();
+      if (lastActivity) {
+        renderActivity(container, lastActivity, data.status || 'offline', false);
+        return;
+      }
+
+      // No hay actividad ni última actividad guardada
+      container.innerHTML = `
+        <div style="
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 12px;
+          background: linear-gradient(135deg, rgba(88, 101, 242, 0.05) 0%, rgba(88, 101, 242, 0.02) 100%);
+          border: 1px solid rgba(88, 101, 242, 0.15);
+          border-radius: 8px;
+          transition: all 0.3s ease;
+        ">
+          <div style="
+            width: 8px;
+            height: 8px;
+            background: rgba(128, 128, 128, 0.5);
+            border-radius: 50%;
+          "></div>
+          <span style="
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+            font-weight: 500;
+          ">Sin actividad en Discord</span>
+        </div>
+      `;
+    } catch (error) {
+      
+      // En caso de error, intentar mostrar última actividad guardada
+      const lastActivity = getLastActivity();
+      if (lastActivity) {
+        renderActivity(container, lastActivity, 'offline', false);
+        return;
+      }
+      
+      container.innerHTML = `
+        <div style="
+          padding: 12px;
+          background: rgba(240, 71, 71, 0.1);
+          border: 1px solid rgba(240, 71, 71, 0.2);
+          border-radius: 8px;
+          color: rgba(255, 255, 255, 0.6);
+          font-size: 13px;
+          text-align: center;
+        ">
+          No se pudo cargar la actividad
+        </div>
+      `;
+    }
+  }
+
+  // Función para extraer color dominante de una imagen
+  function getAverageColor(imgSrc: string): Promise<{ r: number; g: number; b: number }> {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'Anonymous';
+      img.src = imgSrc;
+      
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve({ r: 88, g: 101, b: 242 }); // Color Discord por defecto
+          return;
+        }
+        
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+        
+        try {
+          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const data = imageData.data;
+          let r = 0, g = 0, b = 0, count = 0;
+          
+          // Muestrear cada 10 píxeles para mejor rendimiento
+          for (let i = 0; i < data.length; i += 40) {
+            r += data[i];
+            g += data[i + 1];
+            b += data[i + 2];
+            count++;
+          }
+          
+          resolve({
+            r: Math.round(r / count),
+            g: Math.round(g / count),
+            b: Math.round(b / count)
+          });
+        } catch (error) {
+          resolve({ r: 88, g: 101, b: 242 }); // Color Discord por defecto
+        }
+      };
+      
+      img.onerror = () => {
+        resolve({ r: 88, g: 101, b: 242 }); // Color Discord por defecto
+      };
+    });
+  }
+
+  async function renderActivity(container: HTMLElement, activity: any, status: string, isCurrentlyPlaying: boolean) {
+      
+      // Determinar el tipo de actividad
+      const activityTypes: Record<number, string> = {
+        0: 'Jugando',
+        1: 'Streaming',
+        2: 'Escuchando',
+        3: 'Viendo',
+        5: 'Compitiendo'
+      };
+
+      const activityLabel = activityTypes[activity.type] || 'Actividad';
+      
+      // Obtener imagen del juego/actividad
+      let gameImage = '';
+      let hasImage = false;
+      let fallbackImage = '';
+      
+      // Primero, preparar el fallback del mapeo manual
+      const gameIcons: Record<string, string> = {
+        // VALORANT - Logo local
+        'VALORANT': '/game-icons/valorant.png',
+        
+        // League of Legends - Logo oficial
+        'League of Legends': 'https://static.wikia.nocookie.net/leagueoflegends/images/1/12/League_of_Legends_Icon.png',
+        
+        // Grand Theft Auto V - Icono de Steam
+        'Grand Theft Auto V': 'https://cdn.akamai.steamstatic.com/steam/apps/271590/header.jpg',
+        'GTA V': 'https://cdn.akamai.steamstatic.com/steam/apps/271590/header.jpg',
+        
+        // Fortnite - Logo oficial de Epic Games
+        'Fortnite': 'https://cdn2.unrealengine.com/14br-bplaunch-egs-s1-2560x1440-2560x1440-092ffd3b2798.jpg',
+        
+        // Minecraft - Logo oficial
+        'Minecraft': 'https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/logos/Global-Header_MCCB-Logo_300x51.svg',
+        
+        // Counter-Strike 2
+        'Counter-Strike 2': 'https://cdn.cloudflare.steamstatic.com/apps/csgo/images/csgo_react/social/cs2.jpg',
+        'CS2': 'https://cdn.cloudflare.steamstatic.com/apps/csgo/images/csgo_react/social/cs2.jpg',
+        
+        // Dota 2
+        'Dota 2': 'https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/global/dota2_logo_symbol.png',
+        
+        // Apex Legends
+        'Apex Legends': 'https://media.contentapi.ea.com/content/dam/apex-legends/images/2019/01/apex-logo-600x600.png',
+        
+        // Overwatch 2
+        'Overwatch 2': 'https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt7a583fcab2094e6d/634f8f80b25b8c102117e31d/OW_GameLogo_FullColor_RGB.png',
+        
+        // Rocket League
+        'Rocket League': 'https://rocketleague.media.zestyio.com/rl_logo.jpg',
+        
+        // Call of Duty
+        'Call of Duty': 'https://www.callofduty.com/content/dam/atvi/callofduty/cod-touchui/blog/hero/mw-wz/WZ-Season-Three-Announce-TOUT.jpg',
+        
+        // Roblox
+        'Roblox': 'https://images.rbxcdn.com/c69b74f49c785df33b732273faa6eaa2.png',
+        
+        // Among Us
+        'Among Us': 'https://static.wikia.nocookie.net/among-us-wiki/images/7/7c/Among_Us_App_Icon.png',
+        
+        // Genshin Impact
+        'Genshin Impact': 'https://webstatic-sea.mihoyo.com/upload/op-public/2020/04/30/42b1a16e9f92e96c0cb1e6aa1a408e1e_7196158516167948878.png',
+        
+        // Dead by Daylight
+        'Dead by Daylight': 'https://cdn.cloudflare.steamstatic.com/steam/apps/381210/header.jpg',
+        
+        // Destiny 2
+        'Destiny 2': 'https://www.bungie.net/7/ca/destiny/bgs/new_light/d2_logo.png',
+        
+        // Rainbow Six Siege
+        'Rainbow Six Siege': 'https://staticctf.ubisoft.com/J3yJr34U2pZ2Ieem48Dwy9uqj5PNUQTn/1s6LCVMXEZ4LBD3r9YhOve/72a8f9e21f92f69d47126f61b10cd0e8/r6s-logo.png'
+      };
+      
+      // Guardar el fallback si existe
+      if (gameIcons[activity.name]) {
+        fallbackImage = gameIcons[activity.name];
+      }
+      
+      // Método 1: Discord CDN con large_image
+      if (activity.assets?.large_image && activity.applicationId) {
+        const largeImage = activity.assets.large_image;
+        gameImage = `https://cdn.discordapp.com/app-assets/${activity.applicationId}/${largeImage}.png`;
+        hasImage = true;
+      }
+      
+      // Método 2: Si no hay large_image, intentar con small_image
+      if (!hasImage && activity.assets?.small_image && activity.applicationId) {
+        const smallImage = activity.assets.small_image;
+        gameImage = `https://cdn.discordapp.com/app-assets/${activity.applicationId}/${smallImage}.png`;
+        hasImage = true;
+      }
+      
+      // Método 3: Fallback usando el Application ID como ícono de la app
+      if (!hasImage && activity.applicationId) {
+        gameImage = `https://cdn.discordapp.com/app-icons/${activity.applicationId}/icon.png`;
+        hasImage = true;
+      }
+      
+      // Método 4: Usar mapeo manual si no hay imagen de Discord
+      if (!hasImage && fallbackImage) {
+        gameImage = fallbackImage;
+        hasImage = true;
+      }
+
+      // Extraer colores de la imagen del juego
+      let dominantColor = { r: 88, g: 101, b: 242 }; // Color Discord por defecto
+      if (hasImage && gameImage) {
+        try {
+          dominantColor = await getAverageColor(gameImage);
+        } catch (error) {
+          // Usar color por defecto si falla
+        }
+      }
+
+      // Calcular tiempo transcurrido (solo si está jugando actualmente)
+      let timeElapsed = '';
+      if (isCurrentlyPlaying && activity.timestamps?.start) {
+        setInterval(() => {
+          const duration = formatDuration(activity.timestamps?.start);
+          const timeElement = document.getElementById('discord-time');
+          if (timeElement) {
+            timeElement.textContent = duration;
+          }
+        }, 1000);
+        timeElapsed = formatDuration(activity.timestamps.start);
+      }
+
+      // Color del estado
+      const statusColors: Record<string, string> = {
+        online: '#43b581',
+        idle: '#faa61a',
+        dnd: '#f04747',
+        offline: '#747f8d'
+      };
+
+      const statusColor = statusColors[status] || statusColors.offline;
+
+      // Aplicar colores dinámicos basados en la imagen
+      const { r, g, b } = dominantColor;
+      const colorRgb = `${r}, ${g}, ${b}`;
+      
+      // Renderizar actividad con colores dinámicos
+      container.innerHTML = `
+        <div style="
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+          padding: 16px;
+          background: linear-gradient(135deg, rgba(${colorRgb}, 0.12) 0%, rgba(${colorRgb}, 0.04) 100%);
+          border: 1px solid rgba(${colorRgb}, 0.25);
+          border-radius: 12px;
+          transition: all 0.3s ease;
+          overflow: hidden;
+          box-shadow: 0 4px 12px rgba(${colorRgb}, 0.1);
+        " class="discord-activity-card">
+          <!-- Glow effect con color dinámico -->
+          <div style="
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(${colorRgb}, 0.6), transparent);
+          "></div>
+
+          <!-- Header con estado -->
+          <div style="
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: space-between;
+          ">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="
+                width: 10px;
+                height: 10px;
+                background: ${statusColor};
+                border-radius: 50%;
+                box-shadow: 0 0 8px ${statusColor};
+              " class="${isCurrentlyPlaying ? 'pulse-dot' : ''}"></div>
+              <span style="
+                font-size: 11px;
+                color: rgba(255, 255, 255, 0.5);
+                text-transform: uppercase;
+                font-weight: 600;
+                letter-spacing: 0.5px;
+              ">${activityLabel}</span>
+            </div>
+            ${!isCurrentlyPlaying ? `
+              <span style="
+                font-size: 10px;
+                color: rgba(255, 255, 255, 0.4);
+                font-style: italic;
+              ">Última actividad</span>
+            ` : ''}
+          </div>
+
+          <!-- Contenido principal -->
+          <div style="
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+          ">
+            <!-- Imagen del juego -->
+            ${hasImage ? `
+              <div style="
+                position: relative;
+                width: 64px;
+                height: 64px;
+                flex-shrink: 0;
+                border-radius: 8px;
+                overflow: hidden;
+                background: linear-gradient(135deg, rgba(88, 101, 242, 0.2) 0%, rgba(88, 101, 242, 0.05) 100%);
+                border: 1px solid rgba(88, 101, 242, 0.2);
+              ">
+              <img 
+                src="${gameImage}" 
+                alt="${activity.name}"
+                data-fallback="${fallbackImage || ''}"
+                style="
+                  width: 100%;
+                  height: 100%;
+                  object-fit: cover;
+                "
+                onerror="
+                  const fallback = this.getAttribute('data-fallback');
+                  if (fallback && this.src !== fallback) {
+                    this.src = fallback;
+                  } else {
+                    this.parentElement.innerHTML='<div style=\\'display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:rgba(255,255,255,0.4);font-size:32px;\\'>🎮</div>';
+                  }
+                "
+              />
+              </div>
+            ` : `
+              <div style="
+                position: relative;
+                width: 64px;
+                height: 64px;
+                flex-shrink: 0;
+                border-radius: 8px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: linear-gradient(135deg, rgba(88, 101, 242, 0.2) 0%, rgba(88, 101, 242, 0.05) 100%);
+                border: 1px solid rgba(88, 101, 242, 0.2);
+                font-size: 32px;
+              ">
+                🎮
+              </div>
+            `}
+
+            <!-- Info del juego -->
+            <div style="
+              flex: 1;
+              display: flex;
+              flex-direction: column;
+              gap: 4px;
+              min-width: 0;
+            ">
+              <!-- Nombre del juego -->
+              <h4 style="
+                font-size: 14px;
+                font-weight: 600;
+                color: rgba(255, 255, 255, 0.95);
+                margin: 0;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+              ">${activity.name}</h4>
+
+              <!-- Details -->
+              ${activity.details ? `
+                <p style="
+                  font-size: 12px;
+                  color: rgba(255, 255, 255, 0.7);
+                  margin: 0;
+                  white-space: nowrap;
+                  overflow: hidden;
+                  text-overflow: ellipsis;
+                ">${activity.details}</p>
+              ` : ''}
+
+              <!-- State -->
+              ${activity.state ? `
+                <p style="
+                  font-size: 12px;
+                  color: rgba(255, 255, 255, 0.6);
+                  margin: 0;
+                  white-space: nowrap;
+                  overflow: hidden;
+                  text-overflow: ellipsis;
+                ">${activity.state}</p>
+              ` : ''}
+
+              <!-- Tiempo transcurrido (solo si está jugando) -->
+              ${isCurrentlyPlaying && timeElapsed ? `
+                <div style="
+                  display: flex;
+                  align-items: center;
+                  gap: 6px;
+                  margin-top: 4px;
+                ">
+                  <svg style="width: 12px; height: 12px; color: rgba(${colorRgb}, 0.9);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                  <span id="discord-time" style="
+                    font-size: 11px;
+                    color: rgba(${colorRgb}, 1);
+                    font-weight: 600;
+                    font-variant-numeric: tabular-nums;
+                  ">${timeElapsed}</span>
+                </div>
+              ` : ''}
+              ${!isCurrentlyPlaying ? `
+                <div style="
+                  display: flex;
+                  align-items: center;
+                  gap: 6px;
+                  margin-top: 4px;
+                ">
+                  <svg style="width: 12px; height: 12px; color: rgba(255, 255, 255, 0.4);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                  <span style="
+                    font-size: 11px;
+                    color: rgba(255, 255, 255, 0.4);
+                    font-weight: 500;
+                  ">Guardado en historial</span>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+  }
+
+  // Cargar al iniciar
+  loadDiscordActivity();
+
+  // Actualizar cada 15 segundos
+  setInterval(loadDiscordActivity, 15000);
+</script>
+
+<style>
+  :global(.pulse-dot) {
+    animation: pulse-status 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-status {
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.6;
+      transform: scale(1.1);
+    }
+  }
+
+  :global(.discord-activity-card:hover) {
+    transform: translateY(-2px);
+  }
+</style>
+
