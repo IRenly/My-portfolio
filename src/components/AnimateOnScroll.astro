@@ -1,0 +1,81 @@
+---
+interface Props {
+  animation?: 'fadeInUp' | 'fadeInLeft' | 'fadeInRight' | 'scaleIn';
+  delay?: number;
+  duration?: number;
+  threshold?: number;
+}
+
+const { 
+  animation = 'fadeInUp', 
+  delay = 0, 
+  duration = 600,
+  threshold = 0.1 
+} = Astro.props;
+---
+
+<div class="animate-on-scroll" data-animation={animation} data-delay={delay} data-duration={duration}>
+  <slot />
+</div>
+
+<script>
+  class AnimateOnScroll {
+    private observer: IntersectionObserver;
+
+    constructor() {
+      this.observer = new IntersectionObserver(
+        (entries: IntersectionObserverEntry[]) => this.handleIntersection(entries),
+        { threshold: 0.1 }
+      );
+      this.init();
+    }
+
+    init() {
+      const elements = document.querySelectorAll('.animate-on-scroll');
+      elements.forEach((el: Element) => {
+        const element = el as HTMLElement;
+        const dataset = element.dataset;
+        
+        // Estado inicial
+        element.style.opacity = '0';
+        element.style.transform = this.getInitialTransform(dataset.animation || 'fadeInUp');
+        element.style.transition = `all ${dataset.duration || '600'}ms cubic-bezier(0.4, 0, 0.2, 1)`;
+        
+        this.observer.observe(element);
+      });
+    }
+
+    getInitialTransform(animation: string) {
+      switch (animation) {
+        case 'fadeInUp': return 'translateY(30px)';
+        case 'fadeInLeft': return 'translateX(-30px)';
+        case 'fadeInRight': return 'translateX(30px)';
+        case 'scaleIn': return 'scale(0.9)';
+        default: return 'translateY(30px)';
+      }
+    }
+
+    handleIntersection(entries: IntersectionObserverEntry[]) {
+      entries.forEach((entry: IntersectionObserverEntry) => {
+        if (entry.isIntersecting) {
+          const element = entry.target as HTMLElement;
+          const delay = parseInt(element.dataset.delay || '0');
+          
+          setTimeout(() => {
+            element.style.opacity = '1';
+            element.style.transform = 'translateY(0) translateX(0) scale(1)';
+          }, delay);
+          
+          this.observer.unobserve(element);
+        }
+      });
+    }
+  }
+
+  // Inicializar cuando el DOM esté listo
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => new AnimateOnScroll());
+  } else {
+    new AnimateOnScroll();
+  }
+</script>

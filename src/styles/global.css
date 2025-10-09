@@ -1,5 +1,277 @@
 @import "tailwindcss";
 
+/* ========================================
+   ANIMATED GRADIENT BACKGROUND
+   ======================================== */
+
+@keyframes hero-gradient-animation {
+    0% {
+        --c-0: hsla(219.99999999999997, 41%, 10%, 1);
+        --y-0: 49%;
+        --x-0: 92%;
+        --s-start-0: 12%;
+        --s-end-0: 38.96143694776507%;
+        --y-1: 63%;
+        --s-start-1: 12%;
+        --s-end-1: 51.15506203506692%;
+        --x-1: 14%;
+        --c-1: hsla(219.99999999999997, 41%, 10%, 1);
+        --x-2: 94%;
+        --c-2: hsla(258.87640449438203, 81%, 37%, 0.15);
+        --y-2: 13%;
+        --s-start-2: 12%;
+        --s-end-2: 28.71468031282485%;
+        --s-start-3: 12%;
+        --s-end-3: 38.72477038007434%;
+        --x-3: 72%;
+        --y-3: 93%;
+        --c-3: hsla(266.02941176470586, 85%, 38%, 0.2);
+        --c-4: hsla(258.87640449438203, 74%, 52%, 0.2);
+        --y-4: 8%;
+        --s-start-4: 12%;
+        --s-end-4: 25.74406157114897%;
+        --x-4: 39%;
+    }
+
+    50% {
+        --c-0: hsla(219.99999999999997, 41%, 10%, 1);
+        --y-0: 11%;
+        --x-0: 27%;
+        --s-start-0: 12%;
+        --s-end-0: 58.044823406639814%;
+        --y-1: 60%;
+        --s-start-1: 12%;
+        --s-end-1: 43.741567420034215%;
+        --x-1: 59%;
+        --c-1: hsla(219.99999999999997, 41%, 10%, 1);
+        --x-2: 93%;
+        --c-2: hsla(258.82352941176475, 80%, 37%, 0.1);
+        --y-2: 68%;
+        --s-start-2: 12%;
+        --s-end-2: 42.09367437223882%;
+        --s-start-3: 3.465003465003465%;
+        --s-end-3: 33.12348922126754%;
+        --x-3: 55%;
+        --y-3: 47%;
+        --c-3: hsla(265.9756097560975, 83%, 38%, 0.05);
+        --c-4: hsla(258.87640449438203, 74%, 52%, 0.18);
+        --y-4: 69%;
+        --s-start-4: 12%;
+        --s-end-4: 60.272577001580906%;
+        --x-4: 15%;
+    }
+
+    100% {
+        --c-0: hsla(219.99999999999997, 41%, 10%, 1);
+        --y-0: 88%;
+        --x-0: 38%;
+        --s-start-0: 12%;
+        --s-end-0: 43.16112198436418%;
+        --y-1: 19%;
+        --s-start-1: 10.116242745148995%;
+        --s-end-1: 40.603380780871014%;
+        --x-1: 89%;
+        --c-1: hsla(219.99999999999997, 41%, 10%, 1);
+        --x-2: 14%;
+        --c-2: hsla(258.82352941176475, 80%, 37%, 0.2);
+        --y-2: 83%;
+        --s-start-2: 12%;
+        --s-end-2: 28.80004688244434%;
+        --s-start-3: 12%;
+        --s-end-3: 34.238475966106584%;
+        --x-3: 47%;
+        --y-3: 7%;
+        --c-3: hsla(265.9756097560975, 83%, 38%, 0.1);
+        --c-4: hsla(258.87640449438203, 74%, 52%, 0.1);
+        --y-4: 49%;
+        --s-start-4: 12%;
+        --s-end-4: 40.603380780871014%;
+        --x-4: 94%;
+    }
+}
+
+@property --c-0 {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: hsla(219.99999999999997, 41%, 10%, 1)
+}
+
+@property --y-0 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 49%
+}
+
+@property --x-0 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 92%
+}
+
+@property --s-start-0 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 12%
+}
+
+@property --s-end-0 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 38.96143694776507%
+}
+
+@property --y-1 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 63%
+}
+
+@property --s-start-1 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 12%
+}
+
+@property --s-end-1 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 51.15506203506692%
+}
+
+@property --x-1 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 14%
+}
+
+@property --c-1 {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: hsla(219.99999999999997, 41%, 10%, 1)
+}
+
+@property --x-2 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 94%
+}
+
+@property --c-2 {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: hsla(258.87640449438203, 81%, 37%, 0.15)
+}
+
+@property --y-2 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 13%
+}
+
+@property --s-start-2 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 12%
+}
+
+@property --s-end-2 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 28.71468031282485%
+}
+
+@property --s-start-3 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 12%
+}
+
+@property --s-end-3 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 38.72477038007434%
+}
+
+@property --x-3 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 72%
+}
+
+@property --y-3 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 93%
+}
+
+@property --c-3 {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: hsla(266.02941176470586, 85%, 38%, 0.2)
+}
+
+@property --c-4 {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: hsla(258.87640449438203, 74%, 52%, 0.2)
+}
+
+@property --y-4 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 8%
+}
+
+@property --s-start-4 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 12%
+}
+
+@property --s-end-4 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 25.74406157114897%
+}
+
+@property --x-4 {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 39%
+}
+
+/* Aplicar fondo animado al body */
+body {
+    --c-0: hsla(219.99999999999997, 41%, 10%, 1);
+    --y-0: 49%;
+    --x-0: 92%;
+    --y-1: 63%;
+    --x-1: 14%;
+    --c-1: hsla(219.99999999999997, 41%, 10%, 1);
+    --x-2: 94%;
+    --c-2: hsla(258.87640449438203, 81%, 37%, 0.15);
+    --y-2: 13%;
+    --x-3: 72%;
+    --y-3: 93%;
+    --c-3: hsla(266.02941176470586, 85%, 38%, 0.2);
+    --c-4: hsla(258.87640449438203, 74%, 52%, 0.2);
+    --y-4: 8%;
+    --x-4: 39%;
+    
+    background-color: hsla(219.99999999999997, 42%, 10%, 1);
+    background-image: 
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 2785 2785' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"), 
+        radial-gradient(circle at var(--x-0) var(--y-0), var(--c-0) var(--s-start-0), transparent var(--s-end-0)), 
+        radial-gradient(circle at var(--x-1) var(--y-1), var(--c-1) var(--s-start-1), transparent var(--s-end-1)), 
+        radial-gradient(circle at var(--x-2) var(--y-2), var(--c-2) var(--s-start-2), transparent var(--s-end-2)), 
+        radial-gradient(circle at var(--x-3) var(--y-3), var(--c-3) var(--s-start-3), transparent var(--s-end-3)), 
+        radial-gradient(circle at var(--x-4) var(--y-4), var(--c-4) var(--s-start-4), transparent var(--s-end-4));
+    animation: hero-gradient-animation 10s linear infinite alternate;
+    background-blend-mode: overlay, normal, normal, normal, normal, normal;
+    background-attachment: fixed;
+    min-height: 100vh;
+}
+
 /* Variables y utilidades globales: cursores, glassmorphism y glows */
 :root {
   --pepo-default:   url('/cursors/Normal%20select.cur'), auto;
@@ -480,4 +752,224 @@ a:hover, button:hover, [role="button"]:hover, .clickable:hover { cursor: var(--p
 
 .language-chevron.rotated {
   transform: rotate(180deg);
+}
+
+/* ========================================
+   CURSOR EFFECT FOR NAME
+   ======================================== */
+
+.name-container {
+  position: relative;
+  display: inline-block;
+  overflow: visible;
+  min-height: 100px;
+  cursor: none;
+}
+
+.name-title {
+  font-weight: 900;
+  color: white;
+  position: relative;
+  z-index: 1;
+  letter-spacing: 0.05em;
+  mix-blend-mode: normal;
+}
+
+/* Cursor personalizado con efecto de inversión */
+.name-container::after {
+  content: '';
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  background: white;
+  border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  z-index: 100;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  left: var(--mouse-x, 50%);
+  top: var(--mouse-y, 50%);
+  transform: translate(-50%, -50%);
+}
+
+.name-container:hover::after {
+  opacity: 1;
+}
+
+/* ========================================
+   DISCORD CARD STYLES
+   ======================================== */
+
+.discord-card {
+  background: linear-gradient(to bottom, #18191c, #0d0e10);
+  box-shadow: 
+    0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.discord-card:hover {
+  box-shadow: 
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 12px 48px rgba(0, 0, 0, 0.5);
+  transition: box-shadow 0.3s ease;
+}
+
+.banner-container {
+  position: relative;
+  overflow: hidden;
+}
+
+.banner-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  animation: bannerZoom 20s ease-in-out infinite alternate;
+}
+
+@keyframes bannerZoom {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.05);
+  }
+}
+
+.banner-overlay {
+  pointer-events: none;
+}
+
+/* Efecto hover en el banner */
+.discord-card:hover .banner-image {
+  animation-play-state: paused;
+  transform: scale(1.02);
+  transition: transform 0.3s ease;
+}
+
+.about-section,
+.info-section {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.2s ease;
+}
+
+.about-section:hover,
+.info-section:hover {
+  background: rgba(0, 0, 0, 0.4);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.activity-section {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.2s ease;
+}
+
+.activity-section:hover {
+  background: rgba(0, 0, 0, 0.4);
+  border-color: rgba(29, 185, 84, 0.2);
+}
+
+.spotify-widget {
+  position: relative;
+  overflow: hidden;
+}
+
+.spotify-widget::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(29, 185, 84, 0.1), transparent);
+  transition: left 0.5s ease;
+}
+
+.spotify-widget:hover::before {
+  left: 100%;
+}
+
+.spotify-widget img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Tech Badges Discord Style - Icon Only with Tooltips */
+.tech-badge-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.tech-badge-icon:hover {
+  background: rgba(0, 0, 0, 0.6);
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.tech-badge-icon svg {
+  flex-shrink: 0;
+}
+
+/* Tooltip Discord Style */
+.tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  padding: 6px 12px;
+  background: #18191c;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.15s ease;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+  z-index: 1000;
+}
+
+.tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: #18191c;
+}
+
+.tech-badge-icon:hover .tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(-12px);
+}
+
+.tech-badges {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 16px;
+  transition: all 0.2s ease;
+}
+
+.tech-badges:hover {
+  background: rgba(0, 0, 0, 0.4);
+  border-color: rgba(255, 255, 255, 0.08);
 }
