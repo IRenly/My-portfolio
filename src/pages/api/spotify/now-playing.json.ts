@@ -1,55 +1,82 @@
 import type { APIRoute } from 'astro';
-import { getNowPlaying } from '../../../lib/spotify';
+import { getNowPlaying, getRecentlyPlayed } from '../../../lib/spotify';
 
 export const GET: APIRoute = async () => {
+  // Primero intentar obtener la canción actual
   const response = await getNowPlaying();
 
-  if (response.status === 204 || response.status > 400) {
-    return new Response(JSON.stringify({ isPlaying: false }), {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-  }
+  // Si está reproduciendo algo ahora
+  if (response.status === 200) {
+    const song = await response.json();
+    
+    if (song.item) {
+      const isPlaying = song.is_playing;
+      const title = song.item.name;
+      const artist = song.item.artists.map((_artist: any) => _artist.name).join(', ');
+      const album = song.item.album.name;
+      const albumImageUrl = song.item.album.images[0].url;
+      const songUrl = song.item.external_urls.spotify;
+      const duration = song.item.duration_ms;
+      const progress = song.progress_ms;
 
-  const song = await response.json();
-
-  if (!song.item) {
-    return new Response(JSON.stringify({ isPlaying: false }), {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-  }
-
-  const isPlaying = song.is_playing;
-  const title = song.item.name;
-  const artist = song.item.artists.map((_artist: any) => _artist.name).join(', ');
-  const album = song.item.album.name;
-  const albumImageUrl = song.item.album.images[0].url;
-  const songUrl = song.item.external_urls.spotify;
-  const duration = song.item.duration_ms;
-  const progress = song.progress_ms;
-
-  return new Response(
-    JSON.stringify({
-      isPlaying,
-      title,
-      artist,
-      album,
-      albumImageUrl,
-      songUrl,
-      duration,
-      progress,
-    }),
-    {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=30',
-      },
+      return new Response(
+        JSON.stringify({
+          isPlaying,
+          title,
+          artist,
+          album,
+          albumImageUrl,
+          songUrl,
+          duration,
+          progress,
+        }),
+        {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json',
+            'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=30',
+          },
+        }
+      );
     }
-  );
+  }
+
+  // Si no está reproduciendo, obtener la última canción escuchada
+  const recentResponse = await getRecentlyPlayed();
+
+  if (recentResponse.status === 200) {
+    const data = await recentResponse.json();
+    
+    if (data.items && data.items.length > 0) {
+      const lastTrack = data.items[0].track;
+      
+      return new Response(
+        JSON.stringify({
+          isPlaying: false,
+          title: lastTrack.name,
+          artist: lastTrack.artists.map((_artist: any) => _artist.name).join(', '),
+          album: lastTrack.album.name,
+          albumImageUrl: lastTrack.album.images[0].url,
+          songUrl: lastTrack.external_urls.spotify,
+          duration: lastTrack.duration_ms,
+          progress: 0, // No hay progreso si no está reproduciendo
+        }),
+        {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json',
+            'Cache-Control': 'public, s-maxage=180, stale-while-revalidate=60',
+          },
+        }
+      );
+    }
+  }
+
+  // Si todo falla, devolver que no hay música
+  return new Response(JSON.stringify({ isPlaying: false, noData: true }), {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  });
 };
