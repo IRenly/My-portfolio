@@ -1,7 +1,7 @@
 ---
 // Importar SVGs de assets
 import ReactIcon from '../assets/react.svg'
-import AngularIcon from '../assets/angula.svg'
+import AngularIcon from '../assets/angular.svg'
 import AstroIcon from '../assets/astro.svg'
 import TypeScriptIcon from '../assets/typescript.svg'
 import JavaScriptIcon from '../assets/javascript.svg'
@@ -73,11 +73,10 @@ const row2 = technologies.slice(Math.ceil(technologies.length / 2))
   </div>
 
   <!-- Fila 1: Izquierda a Derecha -->
-  <div class="marquee-wrapper mb-8">
+  <div class="technologies-marquee marquee-wrapper mb-8">
     <div class="marquee-track marquee-ltr">
       {[...row1, ...row1, ...row1].map((tech) => (
         <div class="tech-card group">
-          <div class="tech-glow" style={`background: ${tech.color};`}></div>
           <div class="tech-content">
             <img src={tech.icon} alt={tech.name} class="tech-icon" />
             <span class="tech-name" style={`color: ${tech.color};`}>{tech.name}</span>
@@ -92,7 +91,6 @@ const row2 = technologies.slice(Math.ceil(technologies.length / 2))
     <div class="marquee-track marquee-rtl">
       {[...row2, ...row2, ...row2].map((tech) => (
         <div class="tech-card group">
-          <div class="tech-glow" style={`background: ${tech.color};`}></div>
           <div class="tech-content">
             <img src={tech.icon} alt={tech.name} class="tech-icon" />
             <span class="tech-name" style={`color: ${tech.color};`}>{tech.name}</span>
@@ -131,7 +129,8 @@ const row2 = technologies.slice(Math.ceil(technologies.length / 2))
   /* Contenedor del marquee con optimizaciones de rendimiento */
   .marquee-wrapper {
     position: relative;
-    overflow: hidden;
+    overflow-x: hidden; /* Evitar scroll horizontal */
+    overflow-y: visible; /* Permitir hover vertical */
     width: 100%;
     /* Optimización GPU */
     will-change: transform;
@@ -243,23 +242,7 @@ const row2 = technologies.slice(Math.ceil(technologies.length / 2))
     border-color: rgba(255, 255, 255, 0.2);
   }
 
-  /* Resplandor de color - optimizado */
-  .tech-glow {
-    position: absolute;
-    inset: -4px;
-    border-radius: 999px;
-    opacity: 0;
-    filter: blur(20px);
-    transition: opacity 0.3s ease;
-    z-index: -1;
-    /* Prevenir repaints */
-    will-change: opacity;
-    pointer-events: none;
-  }
-
-  .tech-card:hover .tech-glow {
-    opacity: 0.4;
-  }
+  /* Resplandor de color - REMOVIDO para mejor rendimiento */
 
   /* Contenido de la card */
   .tech-content {
@@ -275,7 +258,6 @@ const row2 = technologies.slice(Math.ceil(technologies.length / 2))
     width: 2rem;
     height: 2rem;
     flex-shrink: 0;
-    filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.4));
     transition: transform 0.2s ease;
     /* Optimización */
     will-change: transform;
@@ -291,15 +273,11 @@ const row2 = technologies.slice(Math.ceil(technologies.length / 2))
     font-weight: 600;
     letter-spacing: 0.02em;
     white-space: nowrap;
-    filter: brightness(1.3);
-    text-shadow: 
-      0 2px 8px rgba(0, 0, 0, 0.4),
-      0 0 20px currentColor;
     transition: filter 0.2s ease;
   }
 
   .tech-card:hover .tech-name {
-    filter: brightness(1.5);
+    filter: brightness(1.2);
   }
 
   /* Responsive */

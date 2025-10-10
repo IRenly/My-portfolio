@@ -1,28 +1,265 @@
 ---
-import ExperienceItem from "./ExperienceItem.astro"
+interface ExperienceItem {
+  id: string
+  type: "work" | "education" | "project"
+  title: string
+  company: string
+  period: string
+  description: string[]
+  icon: string
+  gradient: string
+  iconColor: string
+  link?: string
+}
 
-const EXPERIENCE = [
-    {
-        date: "Actualmente",
-        title: "Estudiante - Monitor de programacion, Universidad del Valle Sede Caicedonia",
-        description: "Desarrollo un sistema ERP para gestiones administrativas y académicas de la sede."
-    },
-    {
-        date: "Diciembre 2019",
-        title: "Graduado de bachiller academico, Colegio Liceo Mixto Sevilla",
-        description: "Graduado con honores, de los mejores promedios e icfes de la promoción."
-    }
+const experienceData: ExperienceItem[] = [
+  {
+    id: "monitor",
+    type: "education",
+    title: "Monitor de Programación & Asistente de Enseñanza",
+    company: "Universidad del Valle - Sede Caicedonia",
+    period: "2023 - 2024 | 2 años",
+    description: [
+      "Desarrollo de sistema ERP para gestiones administrativas y académicas de la sede",
+      "Mentoría técnica a estudiantes en proyectos académicos y herramientas de desarrollo",
+      "Gestión de logística del programa y sistemas de inventario para operaciones fluidas",
+      "Diseño de materiales gráficos y promocionales para iniciativas académicas"
+    ],
+    icon: "graduation-cap",
+    gradient: "linear-gradient(135deg, rgba(34,197,94,0.15) 0%, rgba(16,185,129,0.05) 100%)",
+    iconColor: "text-green-400"
+  },
+  {
+    id: "freelancer",
+    type: "work",
+    title: "Desarrollador de Software & Diseñador UI/UX",
+    company: "Freelancer",
+    period: "2021 - Presente | 4 años",
+    description: [
+      "Desarrollo de aplicaciones web responsivas usando React, Angular, Vue.js y TypeScript",
+      "Construcción de plataformas de apuestas y sistemas POS con enfoque en seguridad",
+      "Garantía de accesibilidad y rendimiento en todos los navegadores y dispositivos",
+      "Gestión de comunicación con clientes y entrega remota de proyectos"
+    ],
+    icon: "briefcase",
+    gradient: "linear-gradient(135deg, rgba(249,115,22,0.15) 0%, rgba(234,88,12,0.05) 100%)",
+    iconColor: "text-orange-400"
+  },
+  {
+    id: "erp-project",
+    type: "project",
+    title: "Sistema ERP Universitario",
+    company: "Proyecto de Tesis - Líder de Desarrollo",
+    period: "2023 - 2024 | 1 año",
+    description: [
+      "Liderazgo en desarrollo full-stack usando React, Node.js, TypeScript y PostgreSQL",
+      "Integración de funcionalidades desde UI/UX hasta lógica de backend y base de datos",
+      "Implementación de autenticación segura y gestión de roles de usuarios",
+      "Optimización del rendimiento del sistema para interacción en tiempo real"
+    ],
+    icon: "code",
+    gradient: "linear-gradient(135deg, rgba(139,92,246,0.15) 0%, rgba(236,72,153,0.05) 100%)",
+    iconColor: "text-purple-400"
+  },
+  {
+    id: "education",
+    type: "education",
+    title: "Graduado de Bachiller Académico",
+    company: "Colegio Liceo Mixto Sevilla",
+    period: "2019",
+    description: [
+      "Graduado con honores entre los mejores promedios de la promoción",
+      "Destacado desempeño en pruebas ICFES a nivel nacional",
+      "Participación activa en proyectos de ciencia y tecnología",
+      "Formación sólida en matemáticas, física y programación básica"
+    ],
+    icon: "award",
+    gradient: "linear-gradient(135deg, rgba(14,165,233,0.15) 0%, rgba(2,132,199,0.05) 100%)",
+    iconColor: "text-blue-400"
+  }
 ]
 ---
 
+<div class="relative max-w-5xl mx-auto mt-12 md:mt-20">
+  <!-- Timeline Line -->
+  <div class="absolute left-8 md:left-1/2 md:-translate-x-px top-0 bottom-0 w-px bg-gradient-to-b from-purple-500/50 via-fuchsia-500/30 to-transparent"></div>
+  
+  {experienceData.map((item, index) => (
+    <div 
+      class={`experience-item relative flex items-start gap-6 mb-12 md:mb-16 ${
+        index % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'
+      }`}
+      style={`animation-delay: ${index * 0.2}s`}
+    >
+      <!-- Timeline Icon -->
+      <div
+        class={`timeline-icon relative z-10 flex items-center justify-center w-16 h-16 rounded-2xl backdrop-blur-sm border border-white/15 shadow-lg shrink-0 ${
+          index % 2 === 0 ? 'md:ml-auto md:mr-0' : 'md:mr-auto md:ml-0'
+        } ml-0 ${item.iconColor}`}
+        style={`background: ${item.gradient};`}
+      >
+        {item.icon === 'briefcase' && (
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+        )}
+        {item.icon === 'graduation-cap' && (
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"/>
+          </svg>
+        )}
+        {item.icon === 'code' && (
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+          </svg>
+        )}
+        {item.icon === 'award' && (
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="8" r="6"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.477 12.89l3.524 8.11-4-2-3-1-3 1-4 2 3.523-8.11"/>
+          </svg>
+        )}
+      </div>
 
-<ol class="relative border-s border-gray-200 dark:border-gray-700">                  
-        {
-            EXPERIENCE.map(experience => (
-            <li class="mb-10 ms-4">
-                <ExperienceItem {...experience} />
-            </li>
-            ))
-        }
-</ol>
+      <!-- Experience Card -->
+      <div
+        class={`experience-card relative bg-gray-800/50 backdrop-blur-lg border border-white/10 rounded-2xl p-6 md:p-8 shadow-lg group cursor-pointer flex-1 md:max-w-md ${
+          index % 2 === 0 ? 'md:mr-8' : 'md:ml-8'
+        }`}
+      >
+        <!-- Subtle Glow Effect -->
+        <div 
+          class="glow-effect absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-30 transition-opacity duration-500 pointer-events-none blur-xl"
+          style={`background: ${item.gradient};`}
+        ></div>
+
+        <!-- Card Content -->
+        <div class="relative z-10">
+          <!-- Header -->
+          <div class="flex items-start justify-between gap-4 mb-4">
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-2">
+                <svg class="w-4 h-4 text-white/60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                  <line x1="16" y1="2" x2="16" y2="6"/>
+                  <line x1="8" y1="2" x2="8" y2="6"/>
+                  <line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+                <span class="text-sm text-white/60 font-mono">{item.period}</span>
+                {item.link && (
+                  <a
+                    href={item.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="ml-auto text-white/60 hover:text-white transition-colors"
+                  >
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                    </svg>
+                  </a>
+                )}
+              </div>
+              <h3 class="text-xl md:text-2xl font-semibold text-white mb-2">
+                {item.title}
+              </h3>
+              <p class={`text-base font-medium mb-4 ${item.iconColor}`}>
+                {item.company}
+              </p>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <ul class="space-y-3">
+            {item.description.map((desc) => (
+              <li class="flex items-start gap-3 text-white/70 text-sm md:text-base">
+                <div class="w-1.5 h-1.5 bg-purple-400 rounded-full mt-2 shrink-0"></div>
+                <span>{desc}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <!-- Type Badge -->
+        <div class={`absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-semibold border ${
+          item.type === 'work' 
+            ? 'bg-orange-500/10 border-orange-500/20 text-orange-400'
+            : item.type === 'education'
+            ? 'bg-green-500/10 border-green-500/20 text-green-400'
+            : 'bg-purple-500/10 border-purple-500/20 text-purple-400'
+        }`}>
+          {item.type === 'work' ? 'Trabajo' : item.type === 'education' ? 'Educación' : 'Proyecto'}
+        </div>
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  @keyframes slideInLeft {
+    from {
+      opacity: 0;
+      transform: translateX(-50px) translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0) translateY(0);
+    }
+  }
+
+  @keyframes slideInRight {
+    from {
+      opacity: 0;
+      transform: translateX(50px) translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0) translateY(0);
+    }
+  }
+
+  @keyframes iconRotate {
+    from {
+      opacity: 0;
+      transform: scale(0) rotate(-180deg);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+  }
+
+  .experience-item {
+    opacity: 0;
+    animation: slideInLeft 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+
+  .experience-item:nth-child(even) {
+    animation-name: slideInRight;
+  }
+
+  .timeline-icon {
+    animation: iconRotate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    transition: all 0.3s ease;
+  }
+
+  .timeline-icon:hover {
+    transform: scale(1.1) rotate(5deg);
+  }
+
+  .experience-card {
+    transition: all 0.3s ease;
+  }
+
+  .experience-card:hover {
+    transform: translateY(-5px) scale(1.02);
+  }
+
+  @media (max-width: 768px) {
+    .experience-item {
+      animation-name: slideInLeft;
+    }
+  }
+</style>
 
