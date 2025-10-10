@@ -1,0 +1,346 @@
+---
+// Importar SVGs de assets
+import ReactIcon from '../assets/react.svg'
+import AngularIcon from '../assets/angula.svg'
+import AstroIcon from '../assets/astro.svg'
+import TypeScriptIcon from '../assets/typescript.svg'
+import JavaScriptIcon from '../assets/javascript.svg'
+import TailwindIcon from '../assets/tailwind.svg'
+import HTML5Icon from '../assets/html5.svg'
+import NodeJSIcon from '../assets/nodejs.svg'
+import PythonIcon from '../assets/python.svg'
+import PHPIcon from '../assets/php.svg'
+import PostgreSQLIcon from '../assets/postgresql.svg'
+import LaravelIcon from '../assets/laravel.svg'
+import GitIcon from '../assets/git.svg'
+import DockerIcon from '../assets/docker.svg'
+import FigmaIcon from '../assets/figma.svg'
+import PostmanIcon from '../assets/postman.svg'
+
+interface Technology {
+  name: string
+  icon: string
+  color: string
+  category: string
+}
+
+const technologies: Technology[] = [
+  // Frontend
+  { name: "React", icon: ReactIcon.src, color: "#61DAFB", category: "frontend" },
+  { name: "Angular", icon: AngularIcon.src, color: "#DD0031", category: "frontend" },
+  { name: "Astro", icon: AstroIcon.src, color: "#FF5D01", category: "frontend" },
+  { name: "TypeScript", icon: TypeScriptIcon.src, color: "#3178C6", category: "frontend" },
+  { name: "JavaScript", icon: JavaScriptIcon.src, color: "#F7DF1E", category: "frontend" },
+  { name: "Tailwind CSS", icon: TailwindIcon.src, color: "#38BDF8", category: "frontend" },
+  { name: "HTML5", icon: HTML5Icon.src, color: "#E34F26", category: "frontend" },
+  
+  // Backend
+  { name: "Node.js", icon: NodeJSIcon.src, color: "#339933", category: "backend" },
+  { name: "Python", icon: PythonIcon.src, color: "#3776AB", category: "backend" },
+  { name: "PHP", icon: PHPIcon.src, color: "#777BB4", category: "backend" },
+  { name: "PostgreSQL", icon: PostgreSQLIcon.src, color: "#4169E1", category: "backend" },
+  { name: "Laravel", icon: LaravelIcon.src, color: "#FF2D20", category: "backend" },
+
+  // Tools
+  { name: "Git", icon: GitIcon.src, color: "#F05032", category: "tools" },
+  { name: "Docker", icon: DockerIcon.src, color: "#2496ED", category: "tools" },
+  { name: "Figma", icon: FigmaIcon.src, color: "#F24E1E", category: "tools" },
+  { name: "Postman", icon: PostmanIcon.src, color: "#FF6C37", category: "tools" },
+]
+
+// Dividir en dos grupos para las dos filas
+const row1 = technologies.slice(0, Math.ceil(technologies.length / 2))
+const row2 = technologies.slice(Math.ceil(technologies.length / 2))
+---
+
+<section class="technologies-section relative w-screen left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] overflow-hidden py-16 md:py-24 z-30">
+  <!-- Gradiente superior para transición suave -->
+  <div class="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-[hsla(220,42%,10%,1)] to-transparent pointer-events-none z-20"></div>
+  
+  <!-- Título centrado -->
+  <div class="container mx-auto px-4 mb-12 max-w-7xl relative z-10">
+    <div class="flex justify-center">
+      <p class="uppercase font-semibold tracking-widest bg-gradient-to-r from-purple-500 via-fuchsia-500 to-pink-500 text-transparent bg-clip-text text-center text-sm">
+        Stack Tecnológico
+      </p>
+    </div>
+    <h2 class="text-3xl text-center mt-6 md:text-5xl font-bold bg-gradient-to-r from-white to-white/80 text-transparent bg-clip-text">
+      Tecnologías & Herramientas
+    </h2>
+    <p class="text-center text-white/60 mt-4 md:text-lg max-w-md mx-auto lg:text-xl">
+      Tecnologías con las que construyo soluciones modernas
+    </p>
+  </div>
+
+  <!-- Fila 1: Izquierda a Derecha -->
+  <div class="marquee-wrapper mb-8">
+    <div class="marquee-track marquee-ltr">
+      {[...row1, ...row1, ...row1].map((tech) => (
+        <div class="tech-card group">
+          <div class="tech-glow" style={`background: ${tech.color};`}></div>
+          <div class="tech-content">
+            <img src={tech.icon} alt={tech.name} class="tech-icon" />
+            <span class="tech-name" style={`color: ${tech.color};`}>{tech.name}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <!-- Fila 2: Derecha a Izquierda -->
+  <div class="marquee-wrapper">
+    <div class="marquee-track marquee-rtl">
+      {[...row2, ...row2, ...row2].map((tech) => (
+        <div class="tech-card group">
+          <div class="tech-glow" style={`background: ${tech.color};`}></div>
+          <div class="tech-content">
+            <img src={tech.icon} alt={tech.name} class="tech-icon" />
+            <span class="tech-name" style={`color: ${tech.color};`}>{tech.name}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <!-- Gradientes de desvanecimiento en los bordes laterales -->
+  <div class="pointer-events-none absolute inset-y-0 left-0 w-1/6 bg-gradient-to-r from-[hsla(220,42%,10%,1)] to-transparent z-10"></div>
+  <div class="pointer-events-none absolute inset-y-0 right-0 w-1/6 bg-gradient-to-l from-[hsla(220,42%,10%,1)] to-transparent z-10"></div>
+  
+  <!-- Gradiente inferior para transición suave -->
+  <div class="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[hsla(220,42%,10%,1)] to-transparent pointer-events-none z-20"></div>
+</section>
+
+<style>
+  /* Sección de tecnologías con fondo radial y transición suave */
+  .technologies-section {
+    background: 
+      radial-gradient(
+        ellipse 80% 50% at 50% 50%,
+        hsla(266, 85%, 38%, 0.08),
+        transparent
+      ),
+      linear-gradient(
+        to bottom,
+        hsla(220, 42%, 10%, 0) 0%,
+        hsla(220, 42%, 10%, 0.3) 20%,
+        hsla(220, 42%, 10%, 0.3) 80%,
+        hsla(220, 42%, 10%, 0) 100%
+      );
+  }
+
+  /* Contenedor del marquee con optimizaciones de rendimiento */
+  .marquee-wrapper {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    /* Optimización GPU */
+    will-change: transform;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    perspective: 1000px;
+  }
+
+  /* Track del marquee optimizado */
+  .marquee-track {
+    display: flex;
+    gap: 1.5rem;
+    width: fit-content;
+    /* Forzar aceleración por GPU */
+    will-change: transform;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+
+  /* Animación de izquierda a derecha */
+  .marquee-ltr {
+    animation: scroll-left 60s linear infinite;
+  }
+
+  /* Animación de derecha a izquierda */
+  .marquee-rtl {
+    animation: scroll-right 70s linear infinite;
+  }
+
+  @keyframes scroll-left {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(calc(-100% / 3), 0, 0);
+    }
+  }
+
+  @keyframes scroll-right {
+    from {
+      transform: translate3d(calc(-100% / 3), 0, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  /* Pausar al hover */
+  .marquee-wrapper:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  /* Card de tecnología con glassmorphism optimizado */
+  .tech-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.75rem;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.06),
+      rgba(255, 255, 255, 0.02)
+    );
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    backdrop-filter: blur(12px);
+    cursor: pointer;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+    flex-shrink: 0;
+    /* Optimización GPU */
+    will-change: transform;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+
+  .tech-card::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 999px;
+    padding: 2px;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.3),
+      rgba(255, 255, 255, 0.05)
+    );
+    -webkit-mask: 
+      linear-gradient(#fff 0 0) content-box, 
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .tech-card:hover::before {
+    opacity: 1;
+  }
+
+  .tech-card:hover {
+    transform: translate3d(0, -4px, 0) scale(1.05);
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.1),
+      rgba(255, 255, 255, 0.04)
+    );
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  /* Resplandor de color - optimizado */
+  .tech-glow {
+    position: absolute;
+    inset: -4px;
+    border-radius: 999px;
+    opacity: 0;
+    filter: blur(20px);
+    transition: opacity 0.3s ease;
+    z-index: -1;
+    /* Prevenir repaints */
+    will-change: opacity;
+    pointer-events: none;
+  }
+
+  .tech-card:hover .tech-glow {
+    opacity: 0.4;
+  }
+
+  /* Contenido de la card */
+  .tech-content {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    z-index: 1;
+  }
+
+  /* Icono de tecnología (SVG) */
+  .tech-icon {
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.4));
+    transition: transform 0.2s ease;
+    /* Optimización */
+    will-change: transform;
+  }
+
+  .tech-card:hover .tech-icon {
+    transform: translate3d(0, 0, 0) scale(1.15) rotate(-5deg);
+  }
+
+  /* Nombre de tecnología */
+  .tech-name {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    filter: brightness(1.3);
+    text-shadow: 
+      0 2px 8px rgba(0, 0, 0, 0.4),
+      0 0 20px currentColor;
+    transition: filter 0.2s ease;
+  }
+
+  .tech-card:hover .tech-name {
+    filter: brightness(1.5);
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .marquee-ltr {
+      animation-duration: 40s;
+    }
+    
+    .marquee-rtl {
+      animation-duration: 45s;
+    }
+
+    .tech-card {
+      padding: 0.75rem 1.25rem;
+      gap: 0.625rem;
+    }
+
+    .tech-icon {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+
+    .tech-name {
+      font-size: 0.875rem;
+    }
+
+    .marquee-track {
+      gap: 1rem;
+    }
+  }
+
+  /* Prevenir layout shifts */
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-ltr,
+    .marquee-rtl {
+      animation: none;
+    }
+    
+    .tech-card {
+      transition: none;
+    }
+  }
+</style>
+

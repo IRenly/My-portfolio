@@ -1,0 +1,291 @@
+---
+// Componente de botón de like
+---
+
+<div class="like-button-container">
+  <button 
+    id="likeButton" 
+    class="like-button group relative inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 hover:border-pink-500/40 hover:bg-pink-500/10 transition-all duration-300 cursor-pointer"
+    aria-label="Like this portfolio"
+  >
+    <!-- Heart Icon -->
+    <svg 
+      id="heartIcon"
+      class="heart-icon w-5 h-5 transition-all duration-300" 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      stroke="currentColor" 
+      stroke-width="2"
+    >
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+    </svg>
+    
+    <!-- Like Count -->
+    <span id="likeCount" class="like-count text-sm font-semibold text-white/70 group-hover:text-pink-300 transition-colors duration-300">
+      0
+    </span>
+
+    <!-- Tooltip (sin flecha) -->
+    <div class="tooltip-no-arrow absolute bottom-full left-1/2 -translate-x-1/2 mb-3 px-3 py-2 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white text-xs font-medium rounded-lg opacity-0 invisible transition-all duration-300 ease-out pointer-events-none whitespace-nowrap shadow-xl border border-white/10 backdrop-blur-sm" style="min-width: max-content;">
+      <span class="relative z-10" id="tooltipText">¿Te gusta mi portfolio?</span>
+      <div class="absolute inset-0 bg-pink-500/20 rounded-lg blur-sm -z-10"></div>
+    </div>
+  </button>
+
+</div>
+
+<script>
+  import confetti from 'canvas-confetti';
+
+  let hasLiked = false;
+  let isAnimating = false;
+  const STORAGE_KEY = 'portfolio_liked';
+
+  // Elementos del DOM
+  const likeButton = document.getElementById('likeButton') as HTMLButtonElement | null;
+  const heartIcon = document.getElementById('heartIcon') as SVGElement | null;
+  const likeCount = document.getElementById('likeCount') as HTMLSpanElement | null;
+  const tooltipText = document.getElementById('tooltipText') as HTMLSpanElement | null;
+
+  // Verificar si ya dio like
+  function checkIfLiked() {
+    hasLiked = localStorage.getItem(STORAGE_KEY) === 'true';
+    updateButtonState();
+  }
+
+  // Actualizar estado visual del botón
+  function updateButtonState() {
+    if (!heartIcon || !tooltipText) return;
+    
+    if (hasLiked) {
+      heartIcon.classList.add('liked');
+      tooltipText.textContent = '¡Gracias! 💖';
+    } else {
+      heartIcon.classList.remove('liked');
+      tooltipText.textContent = '¿Te gusta mi portfolio?';
+    }
+  }
+
+  // Obtener el conteo actual de likes
+  async function fetchLikes() {
+    try {
+      const response = await fetch('/api/likes.json');
+      const data = await response.json();
+      if (likeCount) {
+        likeCount.textContent = data.likes.toString();
+      }
+    } catch (error) {
+      console.error('Error fetching likes:', error);
+    }
+  }
+
+  // Toggle like
+  async function toggleLike(event: MouseEvent) {
+    if (!likeButton || !likeCount || isAnimating) return;
+    
+    // Prevenir animaciones múltiples
+    isAnimating = true;
+    likeButton.disabled = true;
+    
+    try {
+      const action = hasLiked ? 'decrement' : 'increment';
+      
+      const response = await fetch('/api/likes.json', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ action })
+      });
+      
+      const data = await response.json();
+      
+      // Actualizar contador con animación
+      likeCount.style.animation = 'none';
+      setTimeout(() => {
+        if (likeCount) {
+          likeCount.textContent = data.likes.toString();
+          likeCount.style.animation = 'countUp 0.3s ease-out';
+        }
+      }, 10);
+      
+      // Actualizar estado
+      const wasLiked = hasLiked;
+      hasLiked = !hasLiked;
+      localStorage.setItem(STORAGE_KEY, hasLiked.toString());
+      updateButtonState();
+      
+      // Animación de confetti solo al dar like
+      if (hasLiked && !wasLiked) {
+        createHeartExplosion(event);
+      }
+      
+    } catch (error) {
+      console.error('Error toggling like:', error);
+    } finally {
+      // Re-habilitar botón después de un breve delay
+      setTimeout(() => {
+        if (likeButton) {
+          likeButton.disabled = false;
+          isAnimating = false;
+        }
+      }, 300);
+    }
+  }
+
+  // Crear explosión de corazones con confetti
+  function createHeartExplosion(event: MouseEvent) {
+    if (!likeButton) return;
+    
+    const rect = likeButton.getBoundingClientRect();
+    const x = (rect.left + rect.width / 2) / window.innerWidth;
+    const y = (rect.top + rect.height / 2) / window.innerHeight;
+    
+    // Configuración del confetti
+    const count = 15;
+    const defaults = {
+      origin: { x, y },
+      startVelocity: 30,
+      spread: 360,
+      ticks: 60,
+      zIndex: 9999,
+      disableForReducedMotion: true
+    };
+
+    // Corazones rosa
+    confetti({
+      ...defaults,
+      particleCount: count,
+      scalar: 2,
+      shapes: ['circle'],
+      colors: ['#ec4899', '#f472b6', '#fb7185', '#ff007f']
+    });
+
+    // Estrellas pequeñas
+    confetti({
+      ...defaults,
+      particleCount: count / 2,
+      scalar: 0.8,
+      shapes: ['star'],
+      colors: ['#fbbf24', '#fde047']
+    });
+  }
+
+  // Event listeners
+  if (likeButton) {
+    likeButton.addEventListener('click', toggleLike);
+  }
+
+  // Inicializar
+  checkIfLiked();
+  fetchLikes();
+</script>
+
+<style>
+  .like-button-container {
+    position: relative;
+    overflow: visible !important;
+  }
+
+  .like-button {
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .like-button:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+
+  .like-button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+
+  /* Tooltip sin flecha */
+  .tooltip-no-arrow {
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+    transition: all 0.3s ease;
+    z-index: 9999;
+  }
+
+  .like-button:hover .tooltip-no-arrow {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: translate(-50%, -4px) !important;
+  }
+  
+  /* Asegurar que no hay pseudo-elementos creando flechas */
+  .tooltip-no-arrow::before,
+  .tooltip-no-arrow::after {
+    display: none !important;
+  }
+
+  /* Heart Icon States */
+  .heart-icon {
+    color: rgba(255, 255, 255, 0.6);
+    transition: all 0.3s ease;
+  }
+
+  .like-button:hover:not(:disabled) .heart-icon:not(.liked) {
+    color: #ec4899;
+    transform: scale(1.1);
+  }
+
+  .heart-icon.liked {
+    fill: #ec4899 !important;
+    color: #ec4899 !important;
+    stroke: #ec4899 !important;
+  }
+  
+  /* Animación solo cuando se da like */
+  .like-button:not(:disabled):active .heart-icon:not(.liked) {
+    animation: heartbeat 0.6s ease-in-out;
+  }
+
+  @keyframes heartbeat {
+    0%, 100% {
+      transform: scale(1);
+    }
+    15% {
+      transform: scale(1.3);
+    }
+    30% {
+      transform: scale(1);
+    }
+    45% {
+      transform: scale(1.2);
+    }
+    60% {
+      transform: scale(1);
+    }
+  }
+
+  /* Glow effect when liked */
+  .like-button:has(.heart-icon.liked) {
+    background: rgba(236, 72, 153, 0.15) !important;
+    border-color: rgba(236, 72, 153, 0.4) !important;
+    box-shadow: 0 0 20px rgba(236, 72, 153, 0.3);
+  }
+
+  /* Counter animation */
+  .like-count {
+    min-width: 24px;
+    text-align: center;
+    display: inline-block;
+  }
+
+  @keyframes countUp {
+    0% {
+      transform: translateY(10px);
+      opacity: 0;
+    }
+    50% {
+      transform: translateY(-5px);
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+</style>
+

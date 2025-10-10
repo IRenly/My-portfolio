@@ -1,6 +1,51 @@
 ---
     const {class: className, id }  = Astro.props
 ---
-<section id={id} class={`w-full mx-auto lg:w-[740px] ${className}`}>
+<section id={id} class={`section-with-glow w-full mx-auto lg:w-[740px] ${className}`}>
     <slot/>
 </section>
+
+<style>
+  .section-with-glow {
+    position: relative;
+  }
+
+  /* Glow effect sutil en el fondo de cada sección */
+  .section-with-glow::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(
+      circle,
+      rgba(139, 92, 246, 0.06) 0%,
+      rgba(236, 72, 153, 0.04) 40%,
+      transparent 70%
+    );
+    pointer-events: none;
+    z-index: -1;
+    filter: blur(60px);
+    opacity: 0.5;
+  }
+
+  /* Variación del glow para secciones pares */
+  .section-with-glow:nth-child(even)::before {
+    background: radial-gradient(
+      circle,
+      rgba(236, 72, 153, 0.06) 0%,
+      rgba(139, 92, 246, 0.04) 40%,
+      transparent 70%
+    );
+  }
+
+  @media (max-width: 768px) {
+    .section-with-glow::before {
+      width: 400px;
+      height: 400px;
+      filter: blur(40px);
+    }
+  }
+</style>
