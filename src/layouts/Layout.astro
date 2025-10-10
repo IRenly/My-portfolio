@@ -1,6 +1,7 @@
----                               
+---
 import '../styles/global.css';
 import Header from '../components/Header.astro'
+import SpeedInsights from '@vercel/speed-insights/astro';
 import '@fontsource-variable/onest';
 
 interface Props {
@@ -26,26 +27,12 @@ const { description, title } = Astro.props;
 		<Header/>	
 		<slot />
 		
-		<!-- GSAP Scroll Reveal Scripts -->
-		<script>
-			import { initScrollReveal, handleResize } from '../scripts/scroll-reveal.js';
-			
-			// Inicializar animaciones cuando el DOM esté listo
-			document.addEventListener('DOMContentLoaded', () => {
-				setTimeout(() => {
-					initScrollReveal();
-				}, 200);
-			});
-			
-			// Manejar resize para optimizar en móvil
-			let resizeTimeout: ReturnType<typeof setTimeout> | undefined;
-			window.addEventListener('resize', () => {
-				clearTimeout(resizeTimeout);
-				resizeTimeout = setTimeout(() => {
-					handleResize();
-				}, 250);
-			});
-		</script>
+		<!-- Speed Insights -->
+		<SpeedInsights />
+		
+		<!-- JavaScript Cliente - Fuerza ejecución en producción -->
+		<script type="module" src="/src/scripts/scroll-reveal.js" is:inline></script>
+		<script type="module" src="/src/scripts/certifications-gesture.js" is:inline></script>
 	</body>
 </html>
 

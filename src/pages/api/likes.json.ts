@@ -1,24 +1,17 @@
 import type { APIRoute } from 'astro';
-import fs from 'fs/promises';
-import path from 'path';
 
-const LIKES_FILE = path.join(process.cwd(), 'likes.json');
+// Simulamos un contador en memoria (se resetea en cada deploy)
+// En una implementación real, usarías una base de datos
+let likesCount = 1; // Valor inicial
 
 // Función para leer likes
 async function readLikes(): Promise<number> {
-  try {
-    const data = await fs.readFile(LIKES_FILE, 'utf-8');
-    const json = JSON.parse(data);
-    return json.likes || 0;
-  } catch (error) {
-    // Si el archivo no existe, retornar 0
-    return 0;
-  }
+  return likesCount;
 }
 
 // Función para escribir likes
 async function writeLikes(likes: number): Promise<void> {
-  await fs.writeFile(LIKES_FILE, JSON.stringify({ likes }, null, 2), 'utf-8');
+  likesCount = likes;
 }
 
 // GET - Obtener el número de likes
