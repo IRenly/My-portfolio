@@ -240,36 +240,22 @@
     initial-value: 39%
 }
 
-/* Aplicar fondo animado al body */
+/* Aplicar fondo animado al body - OPTIMIZADO */
 body {
-    --c-0: hsla(219.99999999999997, 41%, 10%, 1);
-    --y-0: 49%;
-    --x-0: 92%;
-    --y-1: 63%;
-    --x-1: 14%;
-    --c-1: hsla(219.99999999999997, 41%, 10%, 1);
-    --x-2: 94%;
-    --c-2: hsla(258.87640449438203, 81%, 37%, 0.15);
-    --y-2: 13%;
-    --x-3: 72%;
-    --y-3: 93%;
-    --c-3: hsla(266.02941176470586, 85%, 38%, 0.2);
-    --c-4: hsla(258.87640449438203, 74%, 52%, 0.2);
-    --y-4: 8%;
-    --x-4: 39%;
-    
     background-color: hsla(219.99999999999997, 42%, 10%, 1);
+    /* Fondo estático simplificado - mucho más eficiente */
     background-image: 
-        url("data:image/svg+xml,%3Csvg viewBox='0 0 2785 2785' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"), 
-        radial-gradient(circle at var(--x-0) var(--y-0), var(--c-0) var(--s-start-0), transparent var(--s-end-0)), 
-        radial-gradient(circle at var(--x-1) var(--y-1), var(--c-1) var(--s-start-1), transparent var(--s-end-1)), 
-        radial-gradient(circle at var(--x-2) var(--y-2), var(--c-2) var(--s-start-2), transparent var(--s-end-2)), 
-        radial-gradient(circle at var(--x-3) var(--y-3), var(--c-3) var(--s-start-3), transparent var(--s-end-3)), 
-        radial-gradient(circle at var(--x-4) var(--y-4), var(--c-4) var(--s-start-4), transparent var(--s-end-4));
-    animation: hero-gradient-animation 10s linear infinite alternate;
-    background-blend-mode: overlay, normal, normal, normal, normal, normal;
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 2785 2785' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulance type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"), 
+        radial-gradient(ellipse at 50% 20%, hsla(258, 80%, 37%, 0.15), transparent 50%),
+        radial-gradient(ellipse at 80% 80%, hsla(266, 85%, 38%, 0.12), transparent 50%),
+        radial-gradient(ellipse at 20% 60%, hsla(258, 74%, 52%, 0.08), transparent 50%);
+    /* Sin animación - mejora drástica de rendimiento */
     background-attachment: fixed;
     min-height: 100vh;
+    /* Optimización de render */
+    will-change: auto;
+    /* Evitar scroll horizontal no deseado */
+    overflow-x: hidden;
 }
 
 /* Variables y utilidades globales: cursores, glassmorphism y glows */
@@ -292,15 +278,18 @@ a:hover, button:hover, [role="button"]:hover, .clickable:hover { cursor: var(--p
 
 
 
-/* Tarjeta estilo glass reutilizable para secciones y header contenedor */
+/* Tarjeta estilo glass reutilizable para secciones y header contenedor - OPTIMIZADO */
 .section-card {
-  /* Fondo translúcido + blur más intenso */
-  background-color: rgb(var(--glass-bg) / 0.05);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
+  /* Fondo translúcido + blur reducido para mejor rendimiento */
+  background-color: rgba(0, 0, 0, 0.4);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   /* Borde sutil */
-  border: 1px solid rgb(var(--glass-border) / 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
+  /* Optimización GPU */
+  will-change: transform;
+  transform: translateZ(0);
 }
 
 /* Borde resaltado al pasar por encima */
@@ -308,7 +297,7 @@ a:hover, button:hover, [role="button"]:hover, .clickable:hover { cursor: var(--p
   border-color: rgb(var(--glass-border) / 0.16);
 }
 
-/* Glow suave en el fondo del contenedor */
+/* Glow suave en el fondo del contenedor - OPTIMIZADO */
 .section-glow {
   position: relative;
 }
@@ -319,9 +308,12 @@ a:hover, button:hover, [role="button"]:hover, .clickable:hover { cursor: var(--p
   inset: -20% -10% -20% -10%;
   background: radial-gradient(60% 50% at 10% 20%, rgba(120, 119, 198, 0.25), rgba(0,0,0,0) 60%),
               radial-gradient(40% 30% at 90% 20%, rgba(16, 185, 129, 0.18), rgba(0,0,0,0) 60%);
-  filter: blur(30px);
+  filter: blur(20px);
   z-index: -1;
   pointer-events: none;
+  /* Optimización GPU */
+  will-change: opacity;
+  transform: translateZ(0);
 }
 
 /* Borde interior sutil (imitando contorno translúcido) */
@@ -467,15 +459,18 @@ a:hover, button:hover, [role="button"]:hover, .clickable:hover { cursor: var(--p
 
 /* Glassmorphism para menú móvil mejorado */
 .mobile-menu-glass {
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 20px;
   box-shadow: 
     0 8px 32px rgba(0, 0, 0, 0.4),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
   margin: 8px;
+  /* Optimización GPU */
+  will-change: transform, opacity;
+  transform: translateZ(0);
 }
 
 /* Efecto de entrada suave para menú móvil */
@@ -661,12 +656,12 @@ a:hover, button:hover, [role="button"]:hover, .clickable:hover { cursor: var(--p
   position: absolute;
   top: 100%;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translateX(-50%) translateZ(0);
   margin-top: 8px;
   min-width: 120px;
-  background: linear-gradient(to bottom, rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.4));
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 20px;
   box-shadow: 
@@ -674,15 +669,17 @@ a:hover, button:hover, [role="button"]:hover, .clickable:hover { cursor: var(--p
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
   opacity: 0;
   visibility: hidden;
-  transform: translateX(-50%) translateY(-10px) scale(0.95);
+  transform: translate3d(-50%, -10px, 0) scale(0.95);
   transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
   z-index: 50;
+  /* Optimización GPU */
+  will-change: transform, opacity;
 }
 
 .language-dropdown.show {
   opacity: 1;
   visibility: visible;
-  transform: translateX(-50%) translateY(0) scale(1);
+  transform: translate3d(-50%, 0, 0) scale(1);
 }
 
 /* Variante inline para expandir dentro de la misma card (no flotante) */
@@ -825,16 +822,23 @@ a:hover, button:hover, [role="button"]:hover, .clickable:hover { cursor: var(--p
   height: 100%;
   object-fit: cover;
   object-position: center;
-  animation: bannerZoom 20s ease-in-out infinite alternate;
+  /* Animación deshabilitada por defecto para mejor rendimiento */
+  will-change: transform;
+  transform: translateZ(0) scale(1);
 }
 
+/* Animación solo al hover de la card para reducir carga */
 @keyframes bannerZoom {
   0% {
-    transform: scale(1);
+    transform: translateZ(0) scale(1);
   }
   100% {
-    transform: scale(1.05);
+    transform: translateZ(0) scale(1.05);
   }
+}
+
+.discord-card:hover .banner-image {
+  animation: bannerZoom 3s ease-in-out infinite alternate;
 }
 
 .banner-overlay {

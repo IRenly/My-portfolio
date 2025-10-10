@@ -1,0 +1,1148 @@
+---
+interface Props {
+  id?: string
+}
+
+const { id } = Astro.props
+
+interface Certification {
+  id: string
+  title: string
+  issuer: string
+  date: string
+  category: string
+  skills: string[]
+  verifyUrl?: string
+  image: string // SVG para la card
+  imagePreview?: string // webp para el modal (opcional)
+  color: string
+  description: string
+}
+
+const certifications: Certification[] = [
+  // Cloud & DevOps
+  {
+    id: "oracle-cloud",
+    title: "Oracle Cloud Infrastructure Foundations",
+    issuer: "Oracle",
+    date: "Septiembre 2025",
+    category: "Cloud & DevOps",
+    skills: ["Oracle Cloud", "Cloud Architecture", "OCI Services", "Infrastructure"],
+    verifyUrl: "https://catalog-education.oracle.com/ords/certview/sharebadge?id=E59028970F0D6A61E9B1A69BE71B1AE0907D2D79ECC66882A5663D785F4E9367",
+    image: "/certificates/oracle.svg",
+    imagePreview: "/certificates/images/Oracle Cloud Infrastructure.webp",
+    color: "#F80000",
+    description: "Fundamentos de Oracle Cloud Infrastructure y arquitectura en la nube"
+  },
+  {
+    id: "aws-genai",
+    title: "AWS Educate Introduction to Generative AI",
+    issuer: "Amazon Web Services",
+    date: "Marzo 2025",
+    category: "Cloud & DevOps",
+    skills: ["AWS", "Generative AI", "AI/ML on AWS", "AWS Cloud"],
+    verifyUrl: "https://www.credly.com/badges/38bf2aa0-a1dc-47ea-a040-76322a204bfe",
+    image: "/certificates/aws.svg",
+    imagePreview: "/certificates/images/AWS Introduction to Generative AI.webp",
+    color: "#FF9900",
+    description: "Introducción a la IA generativa en el ecosistema AWS"
+  },
+  
+  // Data & AI
+  {
+    id: "python-data-analysis",
+    title: "Data Analysis with Python",
+    issuer: "Cognitive Class - IBM",
+    date: "Febrero 2025",
+    category: "Data & AI",
+    skills: ["Python", "Data Analysis", "Pandas", "NumPy", "Visualization"],
+    verifyUrl: "https://courses.cognitiveclass.ai/certificates/f05b44cff34e408488c0d75905a0dc84",
+    image: "/certificates/ibm.svg",
+    imagePreview: "/certificates/images/Data Analysis with Python - Cognitive Class.webp",
+    color: "#0F62FE",
+    description: "Análisis de datos con Python utilizando bibliotecas científicas"
+  },
+  {
+    id: "python-midudev",
+    title: "Python desde cero",
+    issuer: "Midudev",
+    date: "Marzo 2025",
+    category: "Data & AI",
+    skills: ["Python", "Programming", "Fundamentals", "Best Practices"],
+    verifyUrl: "https://certificados.midudev.com/4c175d37-c3bf-41cd-9000-80ab4c47a718.pdf",
+    image: "/certificates/midudev.svg",
+    imagePreview: "/certificates/images/Python desde cero - Midudev.webp",
+    color: "#FFD700",
+    description: "Fundamentos de Python y buenas prácticas de programación"
+  },
+  {
+    id: "ia-development",
+    title: "Desarrollo Con IA",
+    issuer: "BIG school",
+    date: "Septiembre 2025",
+    category: "Data & AI",
+    skills: ["Inteligencia Artificial", "Machine Learning", "Development", "AI Tools"],
+    verifyUrl: "/certificates/pdf/Desarrollo Con IA - BIG school  .pdf",
+    image: "/certificates/bigschool.svg",
+    imagePreview: "/certificates/images/Desarrollo Con IA - BIG school.webp",
+    color: "#667EEA",
+    description: "Desarrollo de aplicaciones utilizando herramientas de IA"
+  },
+  
+  // Backend Development
+  {
+    id: "nodejs-platzi",
+    title: "Node.js Avanzado",
+    issuer: "Platzi",
+    date: "Abril 2025",
+    category: "Backend",
+    skills: ["Node.js", "Express", "APIs", "Async Programming", "Best Practices"],
+    verifyUrl: "/certificates/pdf/Node.js Avanzado - Platzi.pdf",
+    image: "/certificates/platzi.svg",
+    imagePreview: "/certificates/images/Node.js Avanzado - Platzi.webp",
+    color: "#98CA3F",
+    description: "Conceptos avanzados de Node.js y desarrollo de APIs"
+  },
+  {
+    id: "fullstack-spring-angular",
+    title: "Full Stack Empresarial Spring Boot y Angular",
+    issuer: "Dev Senior",
+    date: "Abril 2025",
+    category: "Backend",
+    skills: ["Spring Boot", "Angular", "Java", "Full Stack", "Enterprise"],
+    verifyUrl: "https://bucket-production-9703.up.railway.app/certificates/certificate-cmf75oet500p7rpm7ietvzkr0-cmf8idmro01ihrpm77wesgsho",
+    image: "/certificates/devsenior.svg",
+    imagePreview: "/certificates/images/Full Stack Empresarial Spring bot y Angular.webp",
+    color: "#6DB33F",
+    description: "Desarrollo Full Stack empresarial con Spring Boot y Angular"
+  },
+  
+  // Frontend & Design
+  {
+    id: "figma-midudev",
+    title: "Figma para Developers",
+    issuer: "Midudev",
+    date: "Marzo 2025",
+    category: "Design",
+    skills: ["Figma", "UI/UX", "Design Systems", "Prototyping", "Collaboration"],
+    verifyUrl: "https://certificados.midudev.com/9ade6014-0ed9-438a-85c1-2aa454f88035.pdf",
+    image: "/certificates/midudev.svg",
+    imagePreview: "/certificates/images/Figma para devs - Midudev.webp",
+    color: "#F24E1E",
+    description: "Dominio de Figma orientado al desarrollo de interfaces"
+  },
+  
+  // Metodologías
+  {
+    id: "scrum-foundation",
+    title: "Scrum Foundation Learner 2025",
+    issuer: "Certiprof",
+    date: "Febrero 2025",
+    category: "Metodologías",
+    skills: ["Scrum", "Agile", "Project Management", "Team Collaboration", "Organization"],
+    verifyUrl: "https://www.credly.com/badges/679bd0f4-1362-456a-96e9-224f43e30f8e",
+    image: "/certificates/certiprof.svg",
+    imagePreview: "/certificates/images/Scrum Foundations.webp",
+    color: "#009FDA",
+    description: "Fundamentos de Scrum y metodologías ágiles de desarrollo"
+  },
+  
+  // Idiomas
+  {
+    id: "efset-b2",
+    title: "EF SET English Certificate B2",
+    issuer: "EF Standard English Test",
+    date: "Marzo 2025",
+    category: "Idiomas",
+    skills: ["English", "B2 Level", "Communication", "Reading", "Listening"],
+    verifyUrl: "https://cert.efset.org/QuTmyY",
+    image: "/certificates/ef.svg",
+    imagePreview: "/certificates/images/EF SET Certificate B2 UPI.webp",
+    color: "#0066CC",
+    description: "Certificación de nivel B2 en inglés - Upper Intermediate"
+  }
+]
+
+const categories = [
+  { 
+    name: "Todos", 
+    icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>`, 
+    count: certifications.length 
+  },
+  { 
+    name: "Cloud & DevOps", 
+    icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" /></svg>`, 
+    count: certifications.filter(c => c.category === "Cloud & DevOps").length 
+  },
+  { 
+    name: "Data & AI", 
+    icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>`, 
+    count: certifications.filter(c => c.category === "Data & AI").length 
+  },
+  { 
+    name: "Backend", 
+    icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" /></svg>`, 
+    count: certifications.filter(c => c.category === "Backend").length 
+  },
+  { 
+    name: "Design", 
+    icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>`, 
+    count: certifications.filter(c => c.category === "Design").length 
+  },
+  { 
+    name: "Metodologías", 
+    icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>`, 
+    count: certifications.filter(c => c.category === "Metodologías").length 
+  },
+  { 
+    name: "Idiomas", 
+    icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" /></svg>`, 
+    count: certifications.filter(c => c.category === "Idiomas").length 
+  },
+]
+---
+
+<section id={id} class="certifications-section relative w-full py-16 md:py-24 overflow-hidden">
+  <!-- Fondo animado -->
+  <div class="absolute inset-0 bg-gradient-to-b from-transparent via-purple-500/5 to-transparent"></div>
+  
+  <!-- Título -->
+  <div class="container mx-auto px-4 mb-12 max-w-7xl relative z-10">
+    <div class="flex justify-center">
+      <p class="uppercase font-semibold tracking-widest bg-gradient-to-r from-purple-500 via-fuchsia-500 to-pink-500 text-transparent bg-clip-text text-center text-sm">
+        Certificaciones
+      </p>
+    </div>
+    <h2 class="text-3xl text-center mt-6 md:text-5xl font-bold bg-gradient-to-r from-white to-white/80 text-transparent bg-clip-text">
+      Mis Certificaciones
+    </h2>
+    <p class="text-center text-white/60 mt-4 md:text-lg max-w-2xl mx-auto lg:text-xl">
+      Desliza las tarjetas para explorar o haz clic para ver detalles completos
+    </p>
+  </div>
+
+  <!-- Contenedor principal -->
+  <div class="container mx-auto px-4 max-w-7xl relative z-10">
+    <div class="flex flex-col lg:flex-row gap-8 items-start">
+      
+      <!-- Menú lateral de categorías -->
+      <aside class="categories-sidebar hidden lg:block sticky top-24 w-64 flex-shrink-0">
+        <div class="backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-6">
+          <h3 class="text-lg font-semibold mb-4 text-white/90">Categorías</h3>
+          <ul class="space-y-2" id="categories-list">
+            {categories.map((category) => (
+              <li>
+                <button 
+                  class="filter-btn category-btn w-full text-left px-4 py-3 rounded-xl transition-all hover:bg-white/10 flex items-center justify-between group"
+                  data-category={category.name}
+                >
+                  <span class="flex items-center gap-3">
+                    <span class="text-white/70 group-hover:text-white group-hover:scale-110 transition-all" set:html={category.icon}></span>
+                    <span class="text-white/80 group-hover:text-white font-medium">{category.name}</span>
+                  </span>
+                  <span class="category-count text-xs bg-white/10 px-2 py-1 rounded-full text-white/60">
+                    {category.count}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <!-- Indicador de progreso -->
+        <div class="mt-6 backdrop-blur-xl bg-gradient-to-br from-purple-500/10 to-fuchsia-500/10 border border-purple-500/20 rounded-2xl p-6">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-12 h-12 flex items-center justify-center bg-gradient-to-br from-purple-500/20 to-fuchsia-500/20 rounded-xl border border-purple-500/30">
+              <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+            </div>
+            <div class="flex-1">
+              <p class="text-sm text-white/60">Progreso</p>
+              <p class="text-lg font-bold text-white">
+                <span id="viewed-count">0</span> / <span id="total-count">{certifications.length}</span>
+              </p>
+            </div>
+          </div>
+          <div class="w-full bg-white/10 rounded-full h-2 overflow-hidden">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-purple-500 to-fuchsia-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Área de tarjetas -->
+      <div class="w-full lg:flex-1 flex flex-col items-center py-10">
+        
+        <!-- Filtros móviles horizontales -->
+        <div class="mobile-filters lg:hidden w-full mb-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-white/90">Categorías</h3>
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 flex items-center justify-center bg-gradient-to-br from-purple-500/20 to-fuchsia-500/20 rounded-lg border border-purple-500/30">
+                <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+              </div>
+              <div class="text-right">
+                <p class="text-xs text-white/60">Progreso</p>
+                <p class="text-sm font-bold text-white">
+                  <span id="mobile-viewed-count">0</span> / <span id="mobile-total-count">{certifications.length}</span>
+                </p>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Filtros horizontales -->
+          <div class="relative">
+            <!-- Indicador de scroll izquierdo -->
+            <div class="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-[#18191c] to-transparent z-10 pointer-events-none" id="scroll-left-indicator"></div>
+            
+            <!-- Indicador de scroll derecho -->
+            <div class="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[#18191c] to-transparent z-10 pointer-events-none" id="scroll-right-indicator"></div>
+            
+            <div class="flex gap-2 overflow-x-auto pb-2 scroll-smooth" id="mobile-categories-list">
+              {categories.map((category) => (
+                <button 
+                  class="filter-btn mobile-category-btn flex-shrink-0 px-3 py-2 rounded-lg transition-all hover:bg-white/10 flex items-center gap-2 group border border-white/10"
+                  data-category={category.name}
+                >
+                  <span class="text-white/70 group-hover:text-white group-hover:scale-110 transition-all text-sm" set:html={category.icon}></span>
+                  <span class="text-white/80 group-hover:text-white font-medium text-sm whitespace-nowrap">{category.name}</span>
+                  <span class="mobile-category-count text-xs bg-white/10 px-1.5 py-0.5 rounded-full text-white/60">
+                    {category.count}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+          
+          <!-- Barra de progreso móvil -->
+          <div class="mt-3 w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
+            <div id="mobile-progress-bar" class="h-full bg-gradient-to-r from-purple-500 to-fuchsia-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Stack de tarjetas -->
+        <div class="cert-stack cards-stack" id="cards-stack">
+          {certifications.map((cert, index) => (
+            <div 
+              class="cert-card certification-card"
+              data-id={cert.id}
+              data-category={cert.category}
+              data-index={index}
+              style={`--card-index: ${certifications.length - index - 1}; --total-cards: ${certifications.length};`}
+            >
+              <!-- Imagen de fondo -->
+              <div class="card-image-container">
+                <img src={cert.image} alt={cert.title} class="card-bg-image" />
+                <div class="card-gradient" style={`background: linear-gradient(135deg, ${cert.color}20, transparent);`}></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent"></div>
+              </div>
+
+              <!-- Contenido -->
+              <div class="card-content">
+                <!-- Badge de categoría -->
+                <div class="category-badge" style={`border-color: ${cert.color}40; background: ${cert.color}10;`}>
+                  <span style={`color: ${cert.color};`}>{cert.category}</span>
+                </div>
+
+                <!-- Info principal -->
+                <div class="flex-1 flex flex-col justify-end">
+                  <h3 class="text-2xl font-bold text-white mb-2">{cert.title}</h3>
+                  <p class="text-white/80 font-medium mb-1">{cert.issuer}</p>
+                  <p class="text-white/60 text-sm mb-4">{cert.date}</p>
+
+                  <!-- Skills preview -->
+                  <div class="flex flex-wrap gap-2 mb-4">
+                    {cert.skills.slice(0, 3).map((skill) => (
+                      <span class="skill-tag" style={`border-color: ${cert.color}30; color: ${cert.color};`}>
+                        {skill}
+                      </span>
+                    ))}
+                    {cert.skills.length > 3 && (
+                      <span class="skill-tag" style={`border-color: ${cert.color}30; color: ${cert.color};`}>
+                        +{cert.skills.length - 3}
+                      </span>
+                    )}
+                  </div>
+
+                  <!-- Botón de info -->
+                  <button 
+                    class="info-btn"
+                    data-cert-id={cert.id}
+                  >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Ver detalles
+                  </button>
+                </div>
+              </div>
+
+              <!-- Indicadores de acción -->
+              <div class="action-indicator next-indicator">
+                <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+                </svg>
+                <span class="text-sm font-semibold mt-2">Siguiente</span>
+              </div>
+              <div class="action-indicator interested-indicator">
+                <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                </svg>
+                <span class="text-sm font-semibold mt-2">Me interesa</span>
+              </div>
+            </div>
+          ))}
+
+          <!-- Mensaje cuando no hay más tarjetas -->
+          <div class="empty-state" id="empty-state">
+            <div class="text-6xl mb-4">🎉</div>
+            <h3 class="text-2xl font-bold text-white mb-2">¡Has visto todas!</h3>
+            <p class="text-white/60 mb-6">No hay más certificaciones por mostrar</p>
+            <button id="reset-btn" class="reset-btn">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Reiniciar
+            </button>
+          </div>
+        </div>
+
+        <!-- Controles inferiores -->
+        <div class="controls mt-8 flex gap-4">
+          <button class="control-btn next-btn" id="discard-btn" title="Siguiente">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+            </svg>
+          </button>
+          <button class="control-btn interested-btn" id="keep-btn" title="Me interesa">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Espacio para simetría en desktop -->
+      <div class="hidden lg:block w-64 flex-shrink-0"></div>
+    </div>
+  </div>
+
+  <!-- Modal de detalles -->
+  <div class="cert-modal" id="cert-modal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <button class="modal-close" id="modal-close">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <!-- Estructura fija del modal con estilos ya aplicados -->
+      <div class="modal-hero" id="modal-hero">
+        <img id="modal-cert-preview" class="modal-cert-preview" alt="Certificado" />
+      </div>
+
+      <div class="modal-info-section" id="modal-info-section">
+        <div class="flex items-center gap-3 mb-4">
+          <div id="modal-category-badge" class="modal-category-badge">
+            <span id="modal-category-icon"></span>
+            <span id="modal-category-text"></span>
+          </div>
+        </div>
+        
+        <h3 id="modal-title" class="modal-title"></h3>
+        <p id="modal-issuer" class="modal-issuer"></p>
+        <p id="modal-date" class="modal-date"></p>
+      </div>
+
+      <div class="modal-details" id="modal-details">
+        <div class="modal-section">
+          <h4 class="modal-section-title">Descripción</h4>
+          <p id="modal-description" class="modal-description"></p>
+        </div>
+
+        <div class="modal-section">
+          <h4 class="modal-section-title">Skills Adquiridas</h4>
+          <div id="modal-skills-grid" class="modal-skills-grid">
+            <!-- Se llenará dinámicamente -->
+          </div>
+        </div>
+
+        <a id="modal-verify-btn" class="modal-verify-btn" target="_blank" rel="noopener noreferrer" style="display: none;">
+          <svg id="modal-verify-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d=""></path>
+          </svg>
+          <span id="modal-verify-text"></span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Datos de certificaciones para el script (JSON puro) -->
+<script id="cert-data" type="application/json" set:html={JSON.stringify(certifications)} />
+
+<!-- Script externo con type="module" para usar @use-gesture/vanilla -->
+<script type="module" src="/src/scripts/certifications-gesture.js"></script>
+
+<style>
+  .certifications-section {
+    background: radial-gradient(ellipse 80% 50% at 50% 50%, hsla(266, 85%, 38%, 0.08), transparent);
+  }
+
+  /* Sidebar de categorías */
+  .category-btn.active {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  /* Stack de tarjetas */
+  .cards-stack {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    aspect-ratio: 3/4;
+    margin: 0 auto;
+  }
+
+  .certification-card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 1.5rem;
+    backdrop-filter: blur(20px);
+    cursor: grab;
+    user-select: none;
+    overflow: hidden;
+    touch-action: none;
+    
+    /* Las tarjetas de arriba del array están físicamente arriba */
+    transform: scale(calc(1 - var(--card-index) * 0.02)) translateY(calc(var(--card-index) * 8px)) rotate(calc(var(--card-index) * 1deg));
+    z-index: calc(100 - var(--card-index));
+    
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .certification-card.dragging {
+    cursor: grabbing;
+    transition: none;
+    z-index: 999;
+  }
+
+  .certification-card.removing {
+    transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                opacity 0.8s ease;
+  }
+
+  .certification-card.spring-back {
+    transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .card-image-container {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    overflow: hidden;
+  }
+
+  .card-bg-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* antes estaba cover, cámbialo */
+    opacity: 0.6;
+    filter: blur(2px);
+    padding: 2rem; /* opcional, ayuda si el logo queda muy pegado */
+  }
+  .card-gradient {
+    position: absolute;
+    inset: 0;
+    opacity: 0.4;
+    z-index: 1;
+  }
+
+  .card-content {
+    position: relative;
+    height: 100%;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    z-index: 1;
+  }
+
+  .category-badge {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: 1px solid;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+    align-self: flex-start;
+    margin-bottom: 1rem;
+  }
+
+  .skill-tag {
+    padding: 0.375rem 0.875rem;
+    border: 1px solid;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+    background: rgba(0, 0, 0, 0.3);
+  }
+
+  .info-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.875rem;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 0.75rem;
+    color: white;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .info-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateY(-2px);
+  }
+
+  /* Indicadores de acción */
+  .action-indicator {
+    position: absolute;
+    top: 2rem;
+    padding: 1rem 1.5rem;
+    border-radius: 1rem;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    backdrop-filter: blur(10px);
+  }
+
+  .next-indicator {
+    left: 2rem;
+    color: #3b82f6;
+    border: 3px solid #3b82f6;
+    background: rgba(59, 130, 246, 0.15);
+  }
+
+  .interested-indicator {
+    right: 2rem;
+    color: #10b981;
+    border: 3px solid #10b981;
+    background: rgba(16, 185, 129, 0.15);
+  }
+
+  .certification-card.swiping-left .next-indicator,
+  .certification-card.swiping-right .interested-indicator {
+    opacity: 1;
+  }
+
+  /* Controles */
+  .controls {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .control-btn {
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid;
+    backdrop-filter: blur(10px);
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .next-btn {
+    background: rgba(59, 130, 246, 0.1);
+    border-color: rgba(59, 130, 246, 0.3);
+    color: #3b82f6;
+  }
+
+  .next-btn:hover {
+    background: rgba(59, 130, 246, 0.2);
+    transform: scale(1.1);
+  }
+
+  .interested-btn {
+    background: rgba(16, 185, 129, 0.1);
+    border-color: rgba(16, 185, 129, 0.3);
+    color: #10b981;
+  }
+
+  .interested-btn:hover {
+    background: rgba(16, 185, 129, 0.2);
+    transform: scale(1.1);
+  }
+
+  /* Empty state */
+  .empty-state {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .empty-state.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .reset-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1.75rem;
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    border: none;
+    border-radius: 9999px;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  .reset-btn:hover {
+    transform: scale(1.05);
+  }
+
+  /* Modal */
+  .cert-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .cert-modal.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+  }
+
+  .modal-content {
+    position: relative;
+    width: 90%;
+    max-width: 650px;
+    max-height: 90vh;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 1.5rem;
+    backdrop-filter: blur(30px);
+    overflow: hidden;
+    transform: scale(0.9);
+    transition: transform 0.3s;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cert-modal.show .modal-content {
+    transform: scale(1);
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    z-index: 10;
+  }
+
+  .modal-close:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: rotate(90deg);
+  }
+
+  /* ===== NUEVO DISEÑO DEL MODAL ===== */
+  
+  /* Hero de la imagen - ALTURA FIJA para consistencia */
+  .modal-hero {
+    position: relative;
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    min-height: 320px;
+    max-height: 320px;
+    flex-shrink: 0;
+  }
+
+  .modal-cert-preview {
+    width: 100%;
+    max-width: 500px;
+    height: 100%;
+    max-height: 280px;
+    object-fit: contain;
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Sección de información */
+  .modal-info-section {
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    flex-shrink: 0;
+  }
+
+  .modal-category-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .modal-category-badge svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .modal-title {
+    font-size: 1.75rem;
+    font-weight: bold;
+    color: white;
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+  }
+
+  .modal-issuer {
+    font-size: 1.125rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 0.25rem;
+  }
+
+  .modal-date {
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  /* Contenido detallado */
+  .modal-details {
+    padding: 1.5rem 2rem 2rem;
+    max-height: 380px;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .modal-details::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .modal-details::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+  }
+
+  .modal-details::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+  }
+
+  .modal-details::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  .modal-section {
+    margin-bottom: 1.75rem;
+  }
+
+  .modal-section:last-of-type {
+    margin-bottom: 0;
+  }
+
+  .modal-section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: white;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .modal-section-title::before {
+    content: '';
+    width: 4px;
+    height: 1rem;
+    background: linear-gradient(to bottom, #a855f7, #ec4899);
+    border-radius: 2px;
+  }
+
+  .modal-description {
+    color: rgba(255, 255, 255, 0.8);
+    line-height: 1.7;
+    text-align: justify;
+    font-size: 0.9375rem;
+  }
+
+  .modal-skills-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+
+  .modal-skill-badge {
+    padding: 0.5rem 1rem;
+    border: 1px solid;
+    border-radius: 9999px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(10px);
+  }
+
+  .modal-skill-badge:hover {
+    transform: translateY(-2px) scale(1.05);
+  }
+
+  .modal-verify-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    width: 100%;
+    padding: 1rem 1.5rem;
+    margin-top: 1.5rem;
+    border: none;
+    border-radius: 0.875rem;
+    color: white;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    text-decoration: none;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .modal-verify-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+  }
+
+  .modal-verify-btn:hover::before {
+    left: 100%;
+  }
+
+  .modal-verify-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  .modal-verify-btn:active {
+    transform: translateY(-1px);
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .categories-sidebar {
+      display: none;
+    }
+  }
+
+  /* Filtros móviles */
+  .mobile-filters {
+    backdrop-filter: blur(24px);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
+    padding: 1rem;
+  }
+
+  .mobile-category-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+  }
+
+  .mobile-category-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-1px);
+  }
+
+  .mobile-category-btn.active {
+    background: rgba(139, 92, 246, 0.2);
+    border-color: rgba(139, 92, 246, 0.4);
+    color: white;
+  }
+
+  .mobile-category-btn.active .mobile-category-count {
+    background: rgba(139, 92, 246, 0.3);
+    color: white;
+  }
+
+  /* Scroll horizontal visible y funcional */
+  #mobile-categories-list {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(139, 92, 246, 0.5) transparent;
+    -ms-overflow-style: auto;
+    scroll-behavior: smooth;
+  }
+
+  #mobile-categories-list::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  #mobile-categories-list::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+  }
+
+  #mobile-categories-list::-webkit-scrollbar-thumb {
+    background: rgba(139, 92, 246, 0.6);
+    border-radius: 2px;
+  }
+
+  #mobile-categories-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(139, 92, 246, 0.8);
+  }
+
+  @media (max-width: 768px) {
+    .cards-stack {
+      max-width: 360px;
+      width: 360px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .cards-stack {
+      max-width: 320px;
+      width: 320px;
+    }
+
+    .card-content {
+      padding: 1rem;
+    }
+
+    .control-btn {
+      width: 3rem;
+      height: 3rem;
+    }
+
+    .certification-card h3 {
+      font-size: 1.125rem;
+    }
+    
+    .certification-card .category-badge {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.5rem;
+    }
+    
+    .certification-card .card-date {
+      font-size: 0.875rem;
+    }
+
+    /* Modal responsive */
+    .modal-hero {
+      padding: 1rem;
+      min-height: 250px;
+      max-height: 250px;
+    }
+
+    .modal-cert-preview {
+      max-width: 100%;
+      max-height: 220px;
+    }
+
+    .modal-info-section {
+      padding: 1rem 1.5rem;
+    }
+
+    .modal-title {
+      font-size: 1.5rem;
+    }
+
+    .modal-issuer {
+      font-size: 1rem;
+    }
+
+    .modal-details {
+      padding: 1rem 1.5rem 1.5rem;
+      max-height: 320px;
+    }
+
+    .modal-section-title {
+      font-size: 0.9375rem;
+    }
+
+    .modal-description {
+      font-size: 0.875rem;
+    }
+  }
+
+  /* Debug - asegurar que las tarjetas sean visibles */
+  .certification-card {
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+
+</style>
+
+

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="fullstack-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#DD0031;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#6DB33F;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#C21325;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="#1a1a2e"/>
+  <rect x="80" y="100" width="120" height="200" rx="10" fill="url(#fullstack-gradient)" opacity="0.8"/>
+  <rect x="200" y="100" width="120" height="200" rx="10" fill="url(#fullstack-gradient)" opacity="0.6"/>
+  <circle cx="200" cy="200" r="40" fill="#fff"/>
+</svg>
+

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="cognitive-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0F62FE;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0043CE;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="#1a1a2e"/>
+  <rect x="80" y="120" width="60" height="160" rx="5" fill="url(#cognitive-gradient)"/>
+  <rect x="170" y="80" width="60" height="200" rx="5" fill="url(#cognitive-gradient)"/>
+  <rect x="260" y="140" width="60" height="140" rx="5" fill="url(#cognitive-gradient)"/>
+</svg>
+
