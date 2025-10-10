@@ -8,37 +8,31 @@
 <script>
   import { formatDuration, getAssetURL } from '../lib/discord';
 
-  // Clave para localStorage
-  const LAST_ACTIVITY_KEY = 'discord_last_activity';
-
-  // Guardar última actividad en localStorage
-  function saveLastActivity(activity: any) {
+  // Guardar última actividad en Supabase
+  async function saveLastActivity(activity: any) {
     try {
-      localStorage.setItem(LAST_ACTIVITY_KEY, JSON.stringify({
-        activity,
-        savedAt: Date.now()
-      }));
+      await fetch('/api/discord/activity.json', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(activity)
+      });
     } catch (error) {
-      // Error guardando actividad
+      console.error('Error guardando actividad en Supabase:', error);
     }
   }
 
-  // Obtener última actividad de localStorage
-  function getLastActivity() {
+  // Obtener última actividad de Supabase
+  async function getLastActivity() {
     try {
-      const saved = localStorage.getItem(LAST_ACTIVITY_KEY);
-      if (!saved) return null;
+      const response = await fetch('/api/discord/activity.json');
+      if (!response.ok) return null;
       
-      const parsed = JSON.parse(saved);
-      // Solo usar si se guardó en las últimas 24 horas
-      const dayInMs = 24 * 60 * 60 * 1000;
-      if (Date.now() - parsed.savedAt > dayInMs) {
-        localStorage.removeItem(LAST_ACTIVITY_KEY);
-        return null;
-      }
-      
-      return parsed.activity;
+      const activity = await response.json();
+      return activity;
     } catch (error) {
+      console.error('Error obteniendo actividad de Supabase:', error);
       return null;
     }
   }
