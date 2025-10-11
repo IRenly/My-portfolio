@@ -67,6 +67,46 @@ export const likesService = {
       console.error('Error al incrementar likes:', error)
       return { count: 0 }
     }
+  },
+
+  // Decrementar likes
+  async decrementLikes() {
+    try {
+      // Primero obtener el valor actual
+      const { data: currentData, error: fetchError } = await supabase
+        .from('likes')
+        .select('count')
+        .single()
+      
+      if (fetchError && fetchError.code !== 'PGRST116') {
+        console.error('Error al obtener likes actuales:', fetchError)
+        return { count: 0 }
+      }
+      
+      const currentCount = currentData?.count || 0
+      const newCount = Math.max(0, currentCount - 1) // No permitir valores negativos
+      
+      // Actualizar o insertar
+      const { data, error } = await supabase
+        .from('likes')
+        .upsert({ 
+          id: 1, // ID fijo para el contador único
+          count: newCount,
+          updated_at: new Date().toISOString()
+        })
+        .select()
+        .single()
+      
+      if (error) {
+        console.error('Error al actualizar likes:', error)
+        return { count: currentCount }
+      }
+      
+      return data
+    } catch (error) {
+      console.error('Error al decrementar likes:', error)
+      return { count: 0 }
+    }
   }
 }
 

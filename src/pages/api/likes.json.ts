@@ -55,14 +55,27 @@ export const POST: APIRoute = async ({ request }) => {
           'Access-Control-Allow-Headers': 'Content-Type',
         }
       });
-    } else {
-      // Para decrement solo devolvemos el valor actual
-      const likesData = await likesService.getLikes();
+    } else if (action === 'decrement') {
+      const likesData = await likesService.decrementLikes();
       
       return new Response(JSON.stringify({ 
         likes: likesData.count 
       }), {
         status: 200,
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+        }
+      });
+    } else {
+      // Acción no válida
+      return new Response(JSON.stringify({ 
+        error: 'Invalid action',
+        likes: 0
+      }), {
+        status: 400,
         headers: {
           'Content-Type': 'application/json',
           'Access-Control-Allow-Origin': '*',
