@@ -32,7 +32,6 @@ const { description, title } = Astro.props;
 		
 		<!-- JavaScript Cliente - Se ejecuta en el navegador -->
 		<script src="/scripts/scroll-reveal-simple.js" is:inline></script>
-		<script src="/scripts/certifications-gesture-simple.js" is:inline></script>
 		<script is:inline>
 			// Inicializar cuando el DOM esté listo
 			document.addEventListener('DOMContentLoaded', () => {
@@ -40,11 +39,6 @@ const { description, title } = Astro.props;
 					// Inicializar scroll reveal
 					if (typeof initScrollReveal === 'function') {
 						initScrollReveal();
-					}
-					
-					// Inicializar certificaciones gesture
-					if (typeof initCertificationsGesture === 'function') {
-						initCertificationsGesture();
 					}
 					
 					// Manejar resize

@@ -487,8 +487,9 @@ const categories = [
 <!-- Datos de certificaciones para el script (JSON puro) -->
 <script id="cert-data" type="application/json" set:html={JSON.stringify(certifications)} />
 
-<!-- Script inline para usar @use-gesture/vanilla -->
-<script type="module">
+<!-- Script procesado por Astro -->
+<script>
+  // @ts-nocheck
   import { DragGesture } from '@use-gesture/vanilla'
   import confetti from 'canvas-confetti'
 
@@ -503,7 +504,7 @@ const categories = [
     const cardsStack = document.getElementById('cards-stack')
     const cards = Array.from(document.querySelectorAll('.certification-card'))
     const modal = document.getElementById('cert-modal')
-    const modalBody = document.getElementById('modal-body')
+    const modalBody = document.getElementById('modal-info-section')
     const modalClose = document.getElementById('modal-close')
     const discardBtn = document.getElementById('discard-btn')
     const keepBtn = document.getElementById('keep-btn')
@@ -528,9 +529,9 @@ const categories = [
     let totalCardsInCurrentCategory = 0
 
     // Constantes de física
-    const SWIPE_THRESHOLD = 100 // Distancia mínima para considerar swipe
-    const VELOCITY_THRESHOLD = 0.3 // Velocidad mínima para auto-swipe (de DragGesture)
-    const ROTATION_FACTOR = 15 // Factor de rotación basado en movimiento
+    const SWIPE_THRESHOLD = 120 // Distancia mínima para considerar swipe (aumentado)
+    const VELOCITY_THRESHOLD = 0.5 // Velocidad mínima para auto-swipe (aumentado)
+    const ROTATION_FACTOR = 12 // Factor de rotación basado en movimiento (reducido)
 
     // Función para obtener la tarjeta actual (la superior)
     function getCurrentCard() {
@@ -543,70 +544,181 @@ const categories = [
       
       if (progressBar) progressBar.style.width = `${percentage}%`
       if (mobileProgressBar) mobileProgressBar.style.width = `${percentage}%`
-      if (viewedCount) viewedCount.textContent = cardsViewedInCurrentCategory
-      if (totalCount) totalCount.textContent = totalCardsInCurrentCategory
-      if (mobileViewedCount) mobileViewedCount.textContent = cardsViewedInCurrentCategory
-      if (mobileTotalCount) mobileTotalCount.textContent = totalCardsInCurrentCategory
+      if (viewedCount) viewedCount.textContent = cardsViewedInCurrentCategory.toString()
+      if (totalCount) totalCount.textContent = totalCardsInCurrentCategory.toString()
+      if (mobileViewedCount) mobileViewedCount.textContent = cardsViewedInCurrentCategory.toString()
+      if (mobileTotalCount) mobileTotalCount.textContent = totalCardsInCurrentCategory.toString()
     }
 
     // Función para mostrar modal
     function showModal(certId) {
       const cert = certifications.find(c => c.id === certId)
-      if (!cert || !modal || !modalBody) return
+      if (!cert || !modal) return
 
-      modalBody.innerHTML = `
-        <div class="modal-content">
-          <h3 class="text-xl font-bold mb-4">${cert.name}</h3>
-          <p class="text-gray-300 mb-4">${cert.description}</p>
-          <div class="flex flex-wrap gap-2 mb-4">
-            ${cert.tags.map(tag => `<span class="px-2 py-1 bg-purple-600/30 text-purple-300 rounded-full text-sm">${tag}</span>`).join('')}
+      // Actualizar elementos del modal
+      const modalTitle = document.getElementById('modal-title')
+      const modalIssuer = document.getElementById('modal-issuer')
+      const modalDate = document.getElementById('modal-date')
+      const modalCategoryText = document.getElementById('modal-category-text')
+       const modalDetails = document.getElementById('modal-details')
+       const modalCertPreview = document.getElementById('modal-cert-preview')
+
+       if (modalTitle) modalTitle.textContent = cert.title
+       if (modalIssuer) modalIssuer.textContent = cert.issuer || 'Certificación'
+       if (modalDate) modalDate.textContent = cert.date || 'Fecha no disponible'
+       if (modalCategoryText) modalCategoryText.textContent = cert.category || 'General'
+       if (modalCertPreview && cert.imagePreview) {
+         modalCertPreview.src = cert.imagePreview
+         modalCertPreview.alt = cert.title
+       }
+
+      // Actualizar detalles
+      if (modalDetails) {
+        modalDetails.innerHTML = `
+          <div class="modal-section">
+            <h4 class="modal-section-title">Descripción</h4>
+            <p class="modal-section-content">${cert.description || 'Sin descripción disponible'}</p>
           </div>
-          <div class="flex gap-3">
-            ${cert.certificateUrl ? `<a href="${cert.certificateUrl}" target="_blank" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors">Ver Certificado</a>` : ''}
-            ${cert.credlyUrl ? `<a href="${cert.credlyUrl}" target="_blank" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">Ver en Credly</a>` : ''}
-          </div>
-        </div>
-      `
-      modal.classList.remove('hidden')
+          
+           ${cert.skills && cert.skills.length > 0 ? `
+           <div class="modal-section">
+             <h4 class="modal-section-title">Tecnologías</h4>
+             <div class="flex flex-wrap gap-2">
+               ${cert.skills.map(skill => `<span class="modal-tag">${skill}</span>`).join('')}
+             </div>
+           </div>
+           ` : ''}
+           
+           <div class="modal-section">
+             <h4 class="modal-section-title">Enlaces</h4>
+             <div class="flex flex-wrap gap-3">
+               ${cert.verifyUrl ? `<a href="${cert.verifyUrl}" target="_blank" class="modal-link">Ver Certificado</a>` : ''}
+               ${!cert.verifyUrl ? '<span class="text-gray-400">No hay enlaces disponibles</span>' : ''}
+             </div>
+           </div>
+        `
+      }
+
+      modal.classList.add('show')
     }
 
     // Función para cerrar modal
     function hideModal() {
-      if (modal) modal.classList.add('hidden')
+      if (modal) modal.classList.remove('show')
     }
 
     // Función para eliminar tarjeta
-    function removeCard() {
+    function removeCard(direction = 'right') {
       const currentCard = getCurrentCard()
-      if (!currentCard) return
+      const startTime = performance.now()
+      
+      console.log(`🚀 INICIO removeCard - Dirección: ${direction}, Card: ${currentCard?.dataset.id || 'none'}, Visible: ${visibleCards.length}`)
+      
+      if (!currentCard) {
+        console.log('❌ No hay card actual para eliminar')
+        return
+      }
+
+      // Cerrar modal si está abierto
+      hideModal()
 
       currentCard.classList.add('removing')
-      currentCard.style.transform = 'translateX(100vw) rotate(45deg)'
+      currentCard.style.transition = 'none' // Quitamos animación
       
-      setTimeout(() => {
-        currentCard.style.display = 'none'
-        visibleCards.pop()
-        cardsViewed++
-        cardsViewedInCurrentCategory++
-        updateProgress()
-        
-        if (visibleCards.length === 0) {
-          if (emptyState) emptyState.classList.remove('hidden')
-        } else {
-          ensureCardsAreDraggable()
-        }
-      }, 300)
+      // NO ANIMAR - eliminar inmediatamente
+      // if (direction === 'right') {
+      //   currentCard.style.transform = 'translateX(100vw) rotate(45deg)'
+      // } else {
+      //   currentCard.style.transform = 'translateX(-100vw) rotate(-45deg)'
+      // }
+      
+      console.log(`⚡ Card ${currentCard.dataset.id} eliminada visualmente en ${(performance.now() - startTime).toFixed(2)}ms`)
+      
+      // Mostrar botón de reiniciar inmediatamente si es la última carta
+      if (visibleCards.length === 1) {
+        if (emptyState) emptyState.classList.add('show')
+        console.log('🎯 Última card - mostrando empty state')
+      }
+      
+       // Actualizar array inmediatamente para acceso a la siguiente carta
+       visibleCards.pop()
+       cardsViewed++
+       cardsViewedInCurrentCategory++
+       updateProgress()
+       
+       console.log(`📊 Array actualizado - visibleCards.length: ${visibleCards.length} en ${(performance.now() - startTime).toFixed(2)}ms`)
+       
+       // Permitir acceso inmediato a la nueva carta actual
+       const newCurrentCard = getCurrentCard()
+       if (newCurrentCard && newCurrentCard !== currentCard) {
+         newCurrentCard.style.touchAction = 'none'
+         newCurrentCard.style.pointerEvents = 'auto'
+         const endTime = performance.now()
+         console.log(`✅ NUEVA CARD ACCESIBLE: ${newCurrentCard.dataset.id} - TIEMPO TOTAL: ${(endTime - startTime).toFixed(2)}ms`)
+       } else if (!newCurrentCard) {
+         console.log('🏁 No hay más cards disponibles')
+       }
+      
+      // Eliminar card del DOM inmediatamente (sin animación)
+      currentCard.style.display = 'none'
+      console.log(`🗑️ Card ${currentCard.dataset.id} removida del DOM en ${(performance.now() - startTime).toFixed(2)}ms`)
     }
 
-    // Función para asegurar que las tarjetas sean draggables
+    // Función para asegurar que las tarjetas sean draggables (sin delay)
     function ensureCardsAreDraggable() {
-      setTimeout(() => {
-        const currentCard = getCurrentCard()
-        if (currentCard) {
-          currentCard.style.touchAction = 'none'
+      const currentCard = getCurrentCard()
+      if (currentCard) {
+        currentCard.style.touchAction = 'none'
+      }
+    }
+
+    // Función para filtrar por categoría
+    function filterByCategory(category) {
+      activeCategory = category
+      
+      // Actualizar botones activos
+      categoryBtns.forEach(btn => {
+        btn.classList.remove('active')
+        if (btn.dataset.category === category) {
+          btn.classList.add('active')
         }
-        ensureCardsAreDraggable()
-      }, 1000)
+      })
+      
+      mobileCategoryBtns.forEach(btn => {
+        btn.classList.remove('active')
+        if (btn.dataset.category === category) {
+          btn.classList.add('active')
+        }
+      })
+
+      // Filtrar tarjetas
+      cards.forEach(card => {
+        const cardCategory = card.dataset.category
+        if (category === 'Todos' || cardCategory === category) {
+          card.style.display = ''
+        } else {
+          card.style.display = 'none'
+        }
+      })
+
+      // Actualizar array de tarjetas visibles
+      visibleCards = cards.filter(card => card.style.display !== 'none')
+      
+      // Resetear las tarjetas visibles para la nueva categoría
+      visibleCards.forEach(card => {
+        card.style.transform = ''
+        card.classList.remove('dragging', 'swiping-left', 'swiping-right', 'spring-back', 'removing')
+      })
+      
+      // Actualizar contadores
+      totalCardsInCurrentCategory = visibleCards.length
+      cardsViewedInCurrentCategory = 0
+      updateProgress()
+      
+      // Mostrar/ocultar estado vacío
+      if (emptyState) {
+        emptyState.classList.remove('show')
+      }
     }
 
     // Configurar drag para cada tarjeta usando DragGesture
@@ -614,13 +726,13 @@ const categories = [
       // Asegurar touch-action para dispositivos touch
       card.style.touchAction = 'none'
       
-      // Click para ver detalles
-      const infoBtn = card.querySelector('.info-btn')
-      infoBtn?.addEventListener('click', (e) => {
-        e.stopPropagation()
-        const certId = card.dataset.id
-        showModal(certId)
-      })
+       // Click para ver detalles
+       const infoBtn = card.querySelector('.info-btn')
+       infoBtn?.addEventListener('click', (e) => {
+         e.stopPropagation()
+         const certId = card.dataset.id
+         showModal(certId)
+       })
 
       // Configurar DragGesture
       new DragGesture(card, ({ active, movement: [mx, my], velocity: [vx, vy], cancel }) => {
@@ -658,37 +770,65 @@ const categories = [
           const swipeThreshold = SWIPE_THRESHOLD
           const velocityThreshold = VELOCITY_THRESHOLD
           
-          if (Math.abs(mx) > swipeThreshold || Math.abs(vx) > velocityThreshold) {
-            removeCard()
+          // Determinar dirección del swipe
+          const isSwipeRight = mx > 0
+          const isSwipeLeft = mx < 0
+          const hasEnoughDistance = Math.abs(mx) > swipeThreshold
+          const hasEnoughVelocity = Math.abs(vx) > velocityThreshold
+          
+          if (hasEnoughDistance || hasEnoughVelocity) {
+            // Determinar dirección para removeCard
+            const direction = isSwipeRight ? 'right' : 'left'
+            
+            // Crear confeti solo cuando se arrastra hacia la derecha (Me interesa)
+            if (isSwipeRight) {
+              createHeartExplosion()
+            }
+            
+            // NO ANIMAR - eliminar inmediatamente
+            // if (isSwipeRight) {
+            //   card.style.transform = 'translateX(100vw) rotate(45deg)'
+            // } else if (isSwipeLeft) {
+            //   card.style.transform = 'translateX(-100vw) rotate(-45deg)'
+            // }
+            
+            // Eliminar tarjeta inmediatamente (sin animación)
+            removeCard(direction)
           } else {
+            // Volver a la posición original SIN ANIMACIÓN
             card.style.transform = ''
-            card.classList.add('spring-back')
-            setTimeout(() => {
-              card.classList.remove('spring-back')
-            }, 300)
+            card.classList.remove('spring-back')
           }
         }
       })
     })
 
+    // Event listeners para categorías
+    categoryBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const category = btn.dataset.category
+        filterByCategory(category)
+      })
+    })
+
+    mobileCategoryBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const category = btn.dataset.category
+        filterByCategory(category)
+      })
+    })
+
     // Event listeners
     modalClose?.addEventListener('click', hideModal)
-    discardBtn?.addEventListener('click', removeCard)
+    discardBtn?.addEventListener('click', () => {
+      console.log(`🖱️ BOTÓN SIGUIENTE CLICKEADO en ${performance.now().toFixed(2)}ms`)
+      removeCard('left')
+    })
     keepBtn?.addEventListener('click', () => {
-      const currentCard = getCurrentCard()
-      if (currentCard) {
-        currentCard.style.display = 'none'
-        visibleCards.pop()
-        cardsViewed++
-        cardsViewedInCurrentCategory++
-        updateProgress()
-        
-        if (visibleCards.length === 0) {
-          if (emptyState) emptyState.classList.remove('hidden')
-        } else {
-          ensureCardsAreDraggable()
-        }
-      }
+      console.log(`🖱️ BOTÓN ME INTERESA CLICKEADO en ${performance.now().toFixed(2)}ms`)
+      // Crear confeti para el botón "Me interesa"
+      createHeartExplosion()
+      removeCard('right')
     })
     
     resetBtn?.addEventListener('click', () => {
@@ -701,15 +841,41 @@ const categories = [
       cardsViewed = 0
       cardsViewedInCurrentCategory = 0
       updateProgress()
-      if (emptyState) emptyState.classList.add('hidden')
+      if (emptyState) emptyState.classList.remove('show')
     })
 
-    // Inicializar
-    visibleCards = cards.filter(card => card.style.display !== 'none')
-    cardsViewedInCurrentCategory = 0
-    totalCardsInCurrentCategory = cards.length
-    updateProgress()
-    
+    // Función para crear explosión de corazones con confetti
+    function createHeartExplosion() {
+      // Configuración del confetti
+      const count = 15
+      const defaults = {
+        origin: { y: 0.7 },
+        startVelocity: 30,
+        spread: 360,
+        ticks: 60,
+        zIndex: 9999,
+        disableForReducedMotion: true
+      }
+
+      // Corazones rosa
+      confetti({
+        ...defaults,
+        particleCount: count,
+        scalar: 2,
+        shapes: ['circle'],
+        colors: ['#ec4899', '#f472b6', '#fb7185', '#ff007f']
+      })
+
+      // Estrellas pequeñas
+      confetti({
+        ...defaults,
+        particleCount: count / 2,
+        scalar: 0.8,
+        shapes: ['star'],
+        colors: ['#fbbf24', '#fde047']
+      })
+    }
+
     // Función para inicializar indicadores de scroll móvil
     function initMobileScrollIndicators() {
       if (!mobileCategoriesList) return
@@ -729,7 +895,12 @@ const categories = [
       mobileCategoriesList.addEventListener('scroll', checkScroll)
       checkScroll()
     }
-    
+
+    // Inicializar
+    visibleCards = cards.filter(card => card.style.display !== 'none')
+    cardsViewedInCurrentCategory = 0
+    totalCardsInCurrentCategory = cards.length
+    updateProgress()
     initMobileScrollIndicators()
   })
 </script>
@@ -774,7 +945,6 @@ const categories = [
     z-index: calc(100 - var(--card-index));
     
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .certification-card.dragging {
@@ -784,12 +954,11 @@ const categories = [
   }
 
   .certification-card.removing {
-    transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-                opacity 0.8s ease;
+    transition: none;
   }
 
   .certification-card.spring-back {
-    transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: none;
   }
 
   .card-image-container {
@@ -1016,14 +1185,8 @@ const categories = [
     border-radius: 1.5rem;
     backdrop-filter: blur(30px);
     overflow: hidden;
-    transform: scale(0.9);
-    transition: transform 0.3s;
     display: flex;
     flex-direction: column;
-  }
-
-  .cert-modal.show .modal-content {
-    transform: scale(1);
   }
 
   .modal-close {
@@ -1175,6 +1338,102 @@ const categories = [
     line-height: 1.7;
     text-align: justify;
     font-size: 0.9375rem;
+  }
+
+  .modal-section-content {
+    color: rgba(255, 255, 255, 0.8);
+    line-height: 1.7;
+    text-align: justify;
+    font-size: 0.9375rem;
+  }
+
+  .modal-tag {
+    display: inline-block;
+    padding: 0.375rem 0.75rem;
+    background: rgba(168, 85, 247, 0.2);
+    border: 1px solid rgba(168, 85, 247, 0.3);
+    border-radius: 1rem;
+    color: #c084fc;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .modal-tag:hover {
+    background: rgba(168, 85, 247, 0.3);
+    border-color: rgba(168, 85, 247, 0.5);
+    transform: translateY(-1px);
+  }
+
+  .modal-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    border: none;
+    border-radius: 0.75rem;
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(168, 85, 247, 0.3);
+  }
+
+  .modal-link:hover {
+    background: linear-gradient(135deg, #9333ea, #db2777);
+  }
+
+  /* Estilos específicos para el modal de certificaciones */
+  .modal-section {
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .modal-section-title {
+    color: #a855f7;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .modal-section-title::before {
+    content: '';
+    width: 4px;
+    height: 1.2rem;
+    background: linear-gradient(to bottom, #a855f7, #ec4899);
+    border-radius: 2px;
+  }
+
+  .modal-section-content {
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.6;
+    font-size: 0.95rem;
+  }
+
+  .modal-tag {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(236, 72, 153, 0.1));
+    border: 1px solid rgba(168, 85, 247, 0.4);
+    border-radius: 1.5rem;
+    color: #c084fc;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(168, 85, 247, 0.2);
+  }
+
+  .modal-tag:hover {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.3), rgba(236, 72, 153, 0.2));
+    border-color: rgba(168, 85, 247, 0.6);
   }
 
   .modal-skills-grid {
