@@ -18,7 +18,7 @@ export const GET: APIRoute = async () => {
     return new Response(JSON.stringify({
       ...stats,
       timestamp: new Date().toISOString(),
-      uptime: process.uptime(),
+      uptime: typeof process !== 'undefined' ? process.uptime() : 0,
     }), {
       status: 200,
       headers: {

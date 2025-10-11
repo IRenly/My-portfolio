@@ -11,7 +11,8 @@ export const GET: APIRoute = async ({ params }) => {
     }
 
     // Construir la ruta completa del archivo SVG
-    const svgPath = join(process.cwd(), 'src', 'assets', `${path}.svg`);
+    // En Vercel, los assets están en la raíz del proyecto
+    const svgPath = join(import.meta.env.DEV ? process.cwd() : '.', 'src', 'assets', `${path}.svg`);
     
     // Leer el archivo SVG
     const svgContent = await readFile(svgPath, 'utf-8');
