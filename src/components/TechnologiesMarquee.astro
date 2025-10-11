@@ -1,52 +1,8 @@
 ---
-// Importar SVGs de assets
-import ReactIcon from '../assets/react.svg'
-import AngularIcon from '../assets/angular.svg'
-import AstroIcon from '../assets/astro.svg'
-import TypeScriptIcon from '../assets/typescript.svg'
-import JavaScriptIcon from '../assets/javascript.svg'
-import TailwindIcon from '../assets/tailwind.svg'
-import HTML5Icon from '../assets/html5.svg'
-import NodeJSIcon from '../assets/nodejs.svg'
-import PythonIcon from '../assets/python.svg'
-import PHPIcon from '../assets/php.svg'
-import PostgreSQLIcon from '../assets/postgresql.svg'
-import LaravelIcon from '../assets/laravel.svg'
-import GitIcon from '../assets/git.svg'
-import DockerIcon from '../assets/docker.svg'
-import FigmaIcon from '../assets/figma.svg'
-import PostmanIcon from '../assets/postman.svg'
+import SVGRenderer from './SVGRenderer.astro';
+import { TECHNOLOGIES_CONFIG } from '../lib/svg-cache';
 
-interface Technology {
-  name: string
-  icon: string
-  color: string
-  category: string
-}
-
-const technologies: Technology[] = [
-  // Frontend
-  { name: "React", icon: ReactIcon.src, color: "#61DAFB", category: "frontend" },
-  { name: "Angular", icon: AngularIcon.src, color: "#DD0031", category: "frontend" },
-  { name: "Astro", icon: AstroIcon.src, color: "#FF5D01", category: "frontend" },
-  { name: "TypeScript", icon: TypeScriptIcon.src, color: "#3178C6", category: "frontend" },
-  { name: "JavaScript", icon: JavaScriptIcon.src, color: "#F7DF1E", category: "frontend" },
-  { name: "Tailwind CSS", icon: TailwindIcon.src, color: "#38BDF8", category: "frontend" },
-  { name: "HTML5", icon: HTML5Icon.src, color: "#E34F26", category: "frontend" },
-  
-  // Backend
-  { name: "Node.js", icon: NodeJSIcon.src, color: "#339933", category: "backend" },
-  { name: "Python", icon: PythonIcon.src, color: "#3776AB", category: "backend" },
-  { name: "PHP", icon: PHPIcon.src, color: "#777BB4", category: "backend" },
-  { name: "PostgreSQL", icon: PostgreSQLIcon.src, color: "#4169E1", category: "backend" },
-  { name: "Laravel", icon: LaravelIcon.src, color: "#FF2D20", category: "backend" },
-
-  // Tools
-  { name: "Git", icon: GitIcon.src, color: "#F05032", category: "tools" },
-  { name: "Docker", icon: DockerIcon.src, color: "#2496ED", category: "tools" },
-  { name: "Figma", icon: FigmaIcon.src, color: "#F24E1E", category: "tools" },
-  { name: "Postman", icon: PostmanIcon.src, color: "#FF6C37", category: "tools" },
-]
+const technologies = TECHNOLOGIES_CONFIG.all;
 
 // Dividir en dos grupos para las dos filas
 const row1 = technologies.slice(0, Math.ceil(technologies.length / 2))
@@ -78,7 +34,14 @@ const row2 = technologies.slice(Math.ceil(technologies.length / 2))
       {[...row1, ...row1, ...row1].map((tech) => (
         <div class="tech-card group">
           <div class="tech-content">
-            <img src={tech.icon} alt={tech.name} class="tech-icon" />
+            <SVGRenderer 
+              path={tech.path} 
+              alt={tech.name} 
+              className="tech-icon" 
+              width="24" 
+              height="24"
+              color={tech.color}
+            />
             <span class="tech-name" style={`color: ${tech.color};`}>{tech.name}</span>
           </div>
         </div>
@@ -92,7 +55,14 @@ const row2 = technologies.slice(Math.ceil(technologies.length / 2))
       {[...row2, ...row2, ...row2].map((tech) => (
         <div class="tech-card group">
           <div class="tech-content">
-            <img src={tech.icon} alt={tech.name} class="tech-icon" />
+            <SVGRenderer 
+              path={tech.path} 
+              alt={tech.name} 
+              className="tech-icon" 
+              width="24" 
+              height="24"
+              color={tech.color}
+            />
             <span class="tech-name" style={`color: ${tech.color};`}>{tech.name}</span>
           </div>
         </div>

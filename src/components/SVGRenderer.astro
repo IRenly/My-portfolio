@@ -1,0 +1,219 @@
+---
+// Componente optimizado para renderizar SVGs sin imports estáticos
+interface Props {
+  path: string;
+  alt: string;
+  className?: string;
+  width?: string;
+  height?: string;
+  color?: string;
+}
+
+const { 
+  path, 
+  alt, 
+  className = "w-8 h-8", 
+  width = "32", 
+  height = "32",
+  color 
+} = Astro.props;
+---
+
+<div class={`svg-container ${className}`} data-svg-path={path} data-svg-alt={alt} data-svg-width={width} data-svg-height={height} data-svg-color={color}>
+  <!-- Placeholder mientras carga -->
+  <div class="svg-placeholder">
+    <svg width={width} height={height} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="animate-pulse">
+      <circle cx="12" cy="12" r="10"/>
+      <path d="M12 6v6l4 2"/>
+    </svg>
+  </div>
+</div>
+
+<script>
+  /**
+   * Sistema de carga optimizada de SVGs
+   * Evita imports estáticos y reduce peticiones HTTP
+   */
+  class SVGOptimizer {
+    private static instance: SVGOptimizer;
+    private cache = new Map<string, string>();
+    private loadingPromises = new Map<string, Promise<string>>();
+
+    static getInstance(): SVGOptimizer {
+      if (!SVGOptimizer.instance) {
+        SVGOptimizer.instance = new SVGOptimizer();
+      }
+      return SVGOptimizer.instance;
+    }
+
+    /**
+     * Carga SVG con cache y optimización
+     */
+    async loadSVG(path: string): Promise<string> {
+      // Verificar cache
+      if (this.cache.has(path)) {
+        return this.cache.get(path)!;
+      }
+
+      // Evitar cargas duplicadas
+      if (this.loadingPromises.has(path)) {
+        return this.loadingPromises.get(path)!;
+      }
+
+      // Crear promesa de carga
+      const loadPromise = this.fetchSVG(path);
+      this.loadingPromises.set(path, loadPromise);
+
+      try {
+        const content = await loadPromise;
+        this.cache.set(path, content);
+        return content;
+      } finally {
+        this.loadingPromises.delete(path);
+      }
+    }
+
+    /**
+     * Fetch SVG con manejo de errores
+     */
+    private async fetchSVG(path: string): Promise<string> {
+      try {
+        const response = await fetch(path);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        return await response.text();
+      } catch (error) {
+        console.warn(`Failed to load SVG: ${path}`, error);
+        return this.getFallbackSVG();
+      }
+    }
+
+    /**
+     * SVG de fallback
+     */
+    private getFallbackSVG(): string {
+      return `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M12 6v6l4 2"/>
+      </svg>`;
+    }
+
+    /**
+     * Renderiza SVG en el contenedor
+     */
+    async renderSVG(container: HTMLElement): Promise<void> {
+      const path = container.dataset.svgPath;
+      const alt = container.dataset.svgAlt || 'SVG Icon';
+      const width = container.dataset.svgWidth || '32';
+      const height = container.dataset.svgHeight || '32';
+      const color = container.dataset.svgColor;
+
+      if (!path) {
+        console.warn('SVG path not provided');
+        return;
+      }
+
+      try {
+        const svgContent = await this.loadSVG(path);
+        
+        // Crear elemento SVG
+        const svgElement = document.createElement('div');
+        svgElement.innerHTML = svgContent;
+        const svg = svgElement.firstElementChild as SVGElement;
+
+        if (svg) {
+          // Aplicar atributos
+          svg.setAttribute('width', width);
+          svg.setAttribute('height', height);
+          svg.setAttribute('alt', alt);
+          svg.classList.add('svg-loaded');
+
+          // Aplicar color si se especifica
+          if (color) {
+            svg.style.color = color;
+          }
+
+          // Reemplazar placeholder
+          container.innerHTML = '';
+          container.appendChild(svg);
+        }
+      } catch (error) {
+        console.error('Error rendering SVG:', error);
+        container.innerHTML = this.getFallbackSVG();
+      }
+    }
+
+    /**
+     * Preload SVGs críticos
+     */
+    async preloadSVGs(paths: string[]): Promise<void> {
+      const promises = paths.map(path => this.loadSVG(path));
+      await Promise.allSettled(promises);
+    }
+  }
+
+  // Inicializar cuando el DOM esté listo
+  document.addEventListener('DOMContentLoaded', () => {
+    const optimizer = SVGOptimizer.getInstance();
+    
+    // Renderizar todos los SVGs
+    const svgContainers = document.querySelectorAll('.svg-container');
+    
+    svgContainers.forEach((container) => {
+      optimizer.renderSVG(container as HTMLElement);
+    });
+
+    // Preload SVGs críticos (opcional)
+    const criticalSVGs = [
+      '/src/assets/react.svg',
+      '/src/assets/typescript.svg',
+      '/src/assets/nodejs.svg',
+      '/src/assets/tailwind.svg',
+      '/src/assets/astro.svg'
+    ];
+
+    // Preload en background
+    setTimeout(() => {
+      optimizer.preloadSVGs(criticalSVGs);
+    }, 1000);
+  });
+</script>
+
+<style>
+  .svg-container {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .svg-placeholder {
+    opacity: 0.3;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .svg-loaded {
+    opacity: 1;
+    transition: opacity 0.3s ease;
+  }
+
+  /* Optimización de rendimiento */
+  .svg-container svg {
+    will-change: auto;
+    backface-visibility: hidden;
+  }
+
+  /* Hover effects */
+  .svg-container:hover .svg-loaded {
+    transform: scale(1.1);
+    transition: transform 0.2s ease;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .svg-container svg {
+      width: 24px !important;
+      height: 24px !important;
+    }
+  }
+</style>

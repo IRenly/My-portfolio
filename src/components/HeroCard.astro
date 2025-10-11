@@ -11,26 +11,10 @@ import DiscordActiveDeveloper from './icons/DiscordActiveDeveloper.astro';
 import DiscordActivity from './DiscordActivity.astro';
 import LikeButton from './LikeButton.astro';
 
-// Importar SVGs del stack
-import ReactIcon from '../assets/react.svg'
-import TypeScriptIcon from '../assets/typescript.svg'
-import NodeJSIcon from '../assets/nodejs.svg'
-import TailwindIcon from '../assets/tailwind.svg'
-import AstroIcon from '../assets/astro.svg'
-import PostgreSQLIcon from '../assets/postgresql.svg'
-import PythonIcon from '../assets/python.svg'
-import DockerIcon from '../assets/docker.svg'
+import SVGRenderer from './SVGRenderer.astro';
+import { TECHNOLOGIES_CONFIG } from '../lib/svg-cache';
 
-const mainTechnologies = [
-  { name: 'TypeScript', icon: TypeScriptIcon.src, color: '#3178C6' },
-  { name: 'React', icon: ReactIcon.src, color: '#61DAFB' },
-  { name: 'Astro', icon: AstroIcon.src, color: '#FF5D01' },
-  { name: 'Node.js', icon: NodeJSIcon.src, color: '#339933' },
-  { name: 'Tailwind CSS', icon: TailwindIcon.src, color: '#38BDF8' },
-  { name: 'PostgreSQL', icon: PostgreSQLIcon.src, color: '#4169E1' },
-  { name: 'Python', icon: PythonIcon.src, color: '#3776AB' },
-  { name: 'Docker', icon: DockerIcon.src, color: '#2496ED' },
-]
+const mainTechnologies = TECHNOLOGIES_CONFIG.main;
 ---
 
 <div class="max-w-2xl mx-auto" style="overflow: visible;">
@@ -148,7 +132,12 @@ const mainTechnologies = [
 			<div class="flex flex-wrap gap-2">
 				{mainTechnologies.map(tech => (
 					<div class="tech-icon-badge group relative hover:scale-110 transition-transform duration-200 cursor-pointer">
-						<img src={tech.icon} alt={tech.name} class="w-8 h-8" />
+						<SVGRenderer 
+							path={tech.path} 
+							alt={tech.name} 
+							className="w-8 h-8" 
+							color={tech.color}
+						/>
 						<!-- Tooltip -->
 						<div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 px-3 py-2 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white text-xs font-medium rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 ease-out pointer-events-none whitespace-nowrap z-50 shadow-xl border border-white/10 backdrop-blur-sm group-hover:-translate-y-1">
 							<span class="relative z-10">{tech.name}</span>

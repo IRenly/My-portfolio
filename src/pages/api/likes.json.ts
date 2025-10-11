@@ -1,17 +1,22 @@
 import type { APIRoute } from 'astro';
+import { cache, CACHE_KEYS } from '../../lib/cache';
 
 // Simulamos un contador en memoria (se resetea en cada deploy)
 // En una implementación real, usarías una base de datos
 let likesCount = 1; // Valor inicial
 
-// Función para leer likes
+// Función para leer likes con cache
 async function readLikes(): Promise<number> {
-  return likesCount;
+  return cache.getOrSet('likes:count', async () => {
+    return likesCount;
+  }, 5 * 60 * 1000); // Cache por 5 minutos
 }
 
 // Función para escribir likes
 async function writeLikes(likes: number): Promise<void> {
   likesCount = likes;
+  // Invalidar cache cuando se actualiza
+  cache.delete('likes:count');
 }
 
 // GET - Obtener el número de likes
@@ -21,7 +26,8 @@ export const GET: APIRoute = async () => {
     return new Response(JSON.stringify({ likes }), {
       status: 200,
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=120'
       }
     });
   } catch (error) {

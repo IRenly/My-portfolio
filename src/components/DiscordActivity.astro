@@ -505,8 +505,8 @@
   // Cargar al iniciar
   loadDiscordActivity();
 
-  // Actualizar cada 15 segundos
-  setInterval(loadDiscordActivity, 15000);
+  // Actualizar cada 60 segundos (el cache del servidor dura 5 minutos)
+  setInterval(loadDiscordActivity, 60000);
 </script>
 
 <style>

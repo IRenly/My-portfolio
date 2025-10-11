@@ -1,3 +1,5 @@
+import { cache, CACHE_KEYS } from './cache';
+
 const DISCORD_USER_ID = import.meta.env.DISCORD_USER_ID;
 const LANYARD_API = `https://api.lanyard.rest/v1/users/${DISCORD_USER_ID}`;
 
@@ -52,20 +54,22 @@ export const getDiscordActivity = async (): Promise<LanyardResponse | null> => {
     return null;
   }
 
-  try {
-    const response = await fetch(LANYARD_API);
-    
-    if (!response.ok) {
-      console.error('Error al obtener actividad de Discord:', response.status);
+  return cache.getOrSet(CACHE_KEYS.DISCORD_ACTIVITY, async () => {
+    try {
+      const response = await fetch(LANYARD_API);
+      
+      if (!response.ok) {
+        console.error('Error al obtener actividad de Discord:', response.status);
+        return null;
+      }
+
+      const data: LanyardResponse = await response.json();
+      return data;
+    } catch (error) {
+      console.error('Error al conectar con Lanyard API:', error);
       return null;
     }
-
-    const data: LanyardResponse = await response.json();
-    return data;
-  } catch (error) {
-    console.error('Error al conectar con Lanyard API:', error);
-    return null;
-  }
+  }, 5 * 60 * 1000); // Cache por 5 minutos
 };
 
 /**

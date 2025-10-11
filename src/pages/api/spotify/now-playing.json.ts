@@ -3,11 +3,11 @@ import { getNowPlaying, getRecentlyPlayed } from '../../../lib/spotify';
 
 export const GET: APIRoute = async () => {
   // Primero intentar obtener la canción actual
-  const response = await getNowPlaying();
+  const cachedResponse = await getNowPlaying();
 
   // Si está reproduciendo algo ahora
-  if (response.status === 200) {
-    const song = await response.json();
+  if (cachedResponse.status === 200 && cachedResponse.data) {
+    const song = cachedResponse.data;
     
     if (song.item) {
       const isPlaying = song.is_playing;
@@ -34,7 +34,7 @@ export const GET: APIRoute = async () => {
           status: 200,
           headers: {
             'Content-Type': 'application/json',
-            'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=30',
+            'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=120',
           },
         }
       );
@@ -42,10 +42,10 @@ export const GET: APIRoute = async () => {
   }
 
   // Si no está reproduciendo, obtener la última canción escuchada
-  const recentResponse = await getRecentlyPlayed();
+  const recentCachedResponse = await getRecentlyPlayed();
 
-  if (recentResponse.status === 200) {
-    const data = await recentResponse.json();
+  if (recentCachedResponse.status === 200 && recentCachedResponse.data) {
+    const data = recentCachedResponse.data;
     
     if (data.items && data.items.length > 0) {
       const lastTrack = data.items[0].track;
@@ -65,7 +65,7 @@ export const GET: APIRoute = async () => {
           status: 200,
           headers: {
             'Content-Type': 'application/json',
-            'Cache-Control': 'public, s-maxage=180, stale-while-revalidate=60',
+            'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=120',
           },
         }
       );
@@ -77,6 +77,7 @@ export const GET: APIRoute = async () => {
     status: 200,
     headers: {
       'Content-Type': 'application/json',
+      'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=30',
     },
   });
 };

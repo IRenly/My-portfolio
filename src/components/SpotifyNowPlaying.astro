@@ -218,9 +218,9 @@
         }
   }
 
-  // Actualizar cada 5 segundos
+  // Actualizar cada 30 segundos (el cache del servidor dura 5 minutos)
   updateNowPlaying();
-  setInterval(updateNowPlaying, 5000);
+  setInterval(updateNowPlaying, 30000);
 </script>
 
 <style>

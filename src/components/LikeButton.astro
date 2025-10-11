@@ -39,7 +39,11 @@
 
   let hasLiked = false;
   let isAnimating = false;
+  let lastLikeCount = 0;
+  let lastFetchTime = 0;
   const STORAGE_KEY = 'portfolio_liked';
+  const CACHE_DURATION = 5 * 60 * 1000; // 5 minutos
+  const DEBOUNCE_DELAY = 500; // 500ms
 
   // Elementos del DOM
   const likeButton = document.getElementById('likeButton') as HTMLButtonElement | null;
@@ -66,22 +70,49 @@
     }
   }
 
-  // Obtener el conteo actual de likes
-  async function fetchLikes() {
+  // Obtener el conteo actual de likes con cache
+  const fetchLikes = async (force = false) => {
+    const now = Date.now();
+    
+    // Usar cache si no ha expirado y no se fuerza la actualización
+    if (!force && lastLikeCount > 0 && (now - lastFetchTime) < CACHE_DURATION) {
+      if (likeCount) {
+        likeCount.textContent = lastLikeCount.toString();
+      }
+      return;
+    }
+
     try {
       const response = await fetch('/api/likes.json');
       const data = await response.json();
+      
       if (likeCount) {
         likeCount.textContent = data.likes.toString();
       }
+      
+      // Actualizar cache local
+      lastLikeCount = data.likes;
+      lastFetchTime = now;
+      saveLikesCache();
     } catch (error) {
       console.error('Error fetching likes:', error);
+      // Usar valor cacheado si hay error
+      if (lastLikeCount > 0 && likeCount) {
+        likeCount.textContent = lastLikeCount.toString();
+      }
     }
-  }
+  };
 
-  // Toggle like
+  // Toggle like con debouncing
+  let debounceTimeout: ReturnType<typeof setTimeout> | null = null;
+  
   async function toggleLike(event: MouseEvent) {
     if (!likeButton || !likeCount || isAnimating) return;
+    
+    // Debouncing: cancelar petición anterior si existe
+    if (debounceTimeout) {
+      clearTimeout(debounceTimeout);
+    }
     
     // Prevenir animaciones múltiples
     isAnimating = true;
@@ -99,6 +130,11 @@
       });
       
       const data = await response.json();
+      
+      // Actualizar cache local inmediatamente
+      lastLikeCount = data.likes;
+      lastFetchTime = Date.now();
+      saveLikesCache();
       
       // Actualizar contador con animación
       likeCount.style.animation = 'none';
@@ -124,12 +160,13 @@
       console.error('Error toggling like:', error);
     } finally {
       // Re-habilitar botón después de un breve delay
-      setTimeout(() => {
+      debounceTimeout = setTimeout(() => {
         if (likeButton) {
           likeButton.disabled = false;
           isAnimating = false;
+          debounceTimeout = null;
         }
-      }, 300);
+      }, DEBOUNCE_DELAY);
     }
   }
 
@@ -176,9 +213,49 @@
     likeButton.addEventListener('click', toggleLike);
   }
 
-  // Inicializar
+  // Cache inicial desde localStorage
+  function loadCachedLikes() {
+    const cached = localStorage.getItem('portfolio_likes_cache');
+    if (cached) {
+      try {
+        const { count, timestamp } = JSON.parse(cached);
+        const now = Date.now();
+        
+        // Si el cache no ha expirado (5 minutos), usarlo
+        if ((now - timestamp) < CACHE_DURATION) {
+          lastLikeCount = count;
+          lastFetchTime = timestamp;
+          if (likeCount) {
+            likeCount.textContent = count.toString();
+          }
+          return true; // Cache válido
+        }
+      } catch (error) {
+        // Cache corrupto, limpiar
+        localStorage.removeItem('portfolio_likes_cache');
+      }
+    }
+    return false; // Cache inválido o no existe
+  }
+
+  // Guardar cache en localStorage
+  function saveLikesCache() {
+    const cacheData = {
+      count: lastLikeCount,
+      timestamp: lastFetchTime
+    };
+    localStorage.setItem('portfolio_likes_cache', JSON.stringify(cacheData));
+  }
+
+  // Inicializar con cache inteligente
   checkIfLiked();
-  fetchLikes();
+  
+  // Solo hacer petición si no hay cache válido
+  if (!loadCachedLikes()) {
+    fetchLikes();
+  }
+  
+  // La función fetchLikes ya incluye el guardado de cache
 </script>
 
 <style>
