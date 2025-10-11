@@ -1,8 +1,8 @@
 import { createClient } from '@supabase/supabase-js'
 
 // Configuración de Supabase
-const supabaseUrl = 'https://oegkpmicmncrcbizkxop.supabase.co'
-const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9lZ2twbWljbW5jcmNiaXpreG9wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjAxMTU3NjIsImV4cCI6MjA3NTY5MTc2Mn0.ROOPZUXR7MdE75uGJthWQyyruL1e9-LSsQ7uQ65rDbY'
+const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL
+const supabaseKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY
 
 // Crear cliente de Supabase
 export const supabase = createClient(supabaseUrl, supabaseKey)
