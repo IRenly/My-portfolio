@@ -1,13 +1,9 @@
 // Script simplificado sin imports - para funcionar directamente en el navegador
-console.log('🎬 Cargando scroll reveal simple...');
 
 // Función para inicializar animaciones simples
 function initScrollReveal() {
-  console.log('🎬 Inicializando animaciones scroll reveal...');
-  
   // Verificar si GSAP está disponible
   if (typeof gsap === 'undefined') {
-    console.log('⚠️ GSAP no está disponible, cargando...');
     loadGSAP().then(() => {
       initScrollReveal();
     });
@@ -42,8 +38,6 @@ function initScrollReveal() {
   initBadgeAnimations();
   initTechAnimations();
   initCertificationAnimations();
-  
-  console.log('✅ Animaciones scroll reveal inicializadas');
 }
 
 // Función para cargar GSAP dinámicamente
@@ -240,7 +234,6 @@ function initTechAnimations() {
 function initCertificationAnimations() {
   // NO ANIMAR NADA en certificaciones para evitar lag completamente
   // Las certificaciones aparecerán sin animaciones, como estaban originalmente
-  console.log('⚠️ Animaciones de certificaciones deshabilitadas para evitar lag');
 }
 
 // Exponer funciones globalmente

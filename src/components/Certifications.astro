@@ -607,62 +607,50 @@ const categories = [
       if (modal) modal.classList.remove('show')
     }
 
-    // Función para eliminar tarjeta
-    function removeCard(direction = 'right') {
-      const currentCard = getCurrentCard()
-      const startTime = performance.now()
-      
-      console.log(`🚀 INICIO removeCard - Dirección: ${direction}, Card: ${currentCard?.dataset.id || 'none'}, Visible: ${visibleCards.length}`)
-      
-      if (!currentCard) {
-        console.log('❌ No hay card actual para eliminar')
-        return
-      }
+        // Función para eliminar tarjeta
+        function removeCard(direction = 'right') {
+          const currentCard = getCurrentCard()
+          
+          if (!currentCard) {
+            return
+          }
 
-      // Cerrar modal si está abierto
-      hideModal()
+          // Cerrar modal si está abierto
+          hideModal()
 
-      currentCard.classList.add('removing')
-      currentCard.style.transition = 'none' // Quitamos animación
-      
-      // NO ANIMAR - eliminar inmediatamente
-      // if (direction === 'right') {
-      //   currentCard.style.transform = 'translateX(100vw) rotate(45deg)'
-      // } else {
-      //   currentCard.style.transform = 'translateX(-100vw) rotate(-45deg)'
-      // }
-      
-      console.log(`⚡ Card ${currentCard.dataset.id} eliminada visualmente en ${(performance.now() - startTime).toFixed(2)}ms`)
-      
-      // Mostrar botón de reiniciar inmediatamente si es la última carta
-      if (visibleCards.length === 1) {
-        if (emptyState) emptyState.classList.add('show')
-        console.log('🎯 Última card - mostrando empty state')
-      }
-      
-       // Actualizar array inmediatamente para acceso a la siguiente carta
-       visibleCards.pop()
-       cardsViewed++
-       cardsViewedInCurrentCategory++
-       updateProgress()
-       
-       console.log(`📊 Array actualizado - visibleCards.length: ${visibleCards.length} en ${(performance.now() - startTime).toFixed(2)}ms`)
-       
-       // Permitir acceso inmediato a la nueva carta actual
-       const newCurrentCard = getCurrentCard()
-       if (newCurrentCard && newCurrentCard !== currentCard) {
-         newCurrentCard.style.touchAction = 'none'
-         newCurrentCard.style.pointerEvents = 'auto'
-         const endTime = performance.now()
-         console.log(`✅ NUEVA CARD ACCESIBLE: ${newCurrentCard.dataset.id} - TIEMPO TOTAL: ${(endTime - startTime).toFixed(2)}ms`)
-       } else if (!newCurrentCard) {
-         console.log('🏁 No hay más cards disponibles')
-       }
-      
-      // Eliminar card del DOM inmediatamente (sin animación)
-      currentCard.style.display = 'none'
-      console.log(`🗑️ Card ${currentCard.dataset.id} removida del DOM en ${(performance.now() - startTime).toFixed(2)}ms`)
-    }
+          currentCard.classList.add('removing')
+          currentCard.style.transition = 'all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
+          
+          // Animar la card hacia fuera
+          if (direction === 'right') {
+            currentCard.style.transform = 'translateX(100vw) rotate(45deg)'
+          } else {
+            currentCard.style.transform = 'translateX(-100vw) rotate(-45deg)'
+          }
+          
+          // Mostrar botón de reiniciar inmediatamente si es la última carta
+          if (visibleCards.length === 1) {
+            if (emptyState) emptyState.classList.add('show')
+          }
+          
+          // Permitir acceso inmediato a la nueva carta actual ANTES de la animación
+          const newCurrentCard = getCurrentCard()
+          if (newCurrentCard && newCurrentCard !== currentCard) {
+            newCurrentCard.style.touchAction = 'none'
+            newCurrentCard.style.pointerEvents = 'auto'
+          }
+          
+          // Actualizar array inmediatamente para acceso a la siguiente carta
+          visibleCards.pop()
+          cardsViewed++
+          cardsViewedInCurrentCategory++
+          updateProgress()
+          
+          // Eliminar card del DOM después de la animación
+          setTimeout(() => {
+            currentCard.style.display = 'none'
+          }, 800)
+        }
 
     // Función para asegurar que las tarjetas sean draggables (sin delay)
     function ensureCardsAreDraggable() {
@@ -780,22 +768,10 @@ const categories = [
             // Determinar dirección para removeCard
             const direction = isSwipeRight ? 'right' : 'left'
             
-            // Crear confeti solo cuando se arrastra hacia la derecha (Me interesa)
-            if (isSwipeRight) {
-              createHeartExplosion()
-            }
-            
-            // NO ANIMAR - eliminar inmediatamente
-            // if (isSwipeRight) {
-            //   card.style.transform = 'translateX(100vw) rotate(45deg)'
-            // } else if (isSwipeLeft) {
-            //   card.style.transform = 'translateX(-100vw) rotate(-45deg)'
-            // }
-            
-            // Eliminar tarjeta inmediatamente (sin animación)
+            // Eliminar tarjeta con animación
             removeCard(direction)
           } else {
-            // Volver a la posición original SIN ANIMACIÓN
+            // Volver a la posición original con animación suave
             card.style.transform = ''
             card.classList.remove('spring-back')
           }
@@ -819,19 +795,18 @@ const categories = [
     })
 
     // Event listeners
-    modalClose?.addEventListener('click', hideModal)
-    discardBtn?.addEventListener('click', () => {
-      console.log(`🖱️ BOTÓN SIGUIENTE CLICKEADO en ${performance.now().toFixed(2)}ms`)
-      removeCard('left')
-    })
-    keepBtn?.addEventListener('click', () => {
-      console.log(`🖱️ BOTÓN ME INTERESA CLICKEADO en ${performance.now().toFixed(2)}ms`)
-      // Crear confeti para el botón "Me interesa"
-      createHeartExplosion()
-      removeCard('right')
-    })
+        modalClose?.addEventListener('click', hideModal)
+        discardBtn?.addEventListener('click', () => {
+          removeCard('left')
+        })
+        keepBtn?.addEventListener('click', () => {
+          removeCard('right')
+        })
     
     resetBtn?.addEventListener('click', () => {
+      // Crear confeti para celebrar el reinicio
+      createHeartExplosion()
+      
       cards.forEach(card => {
         card.style.display = ''
         card.style.transform = ''
@@ -1381,9 +1356,18 @@ const categories = [
     box-shadow: 0 4px 15px rgba(168, 85, 247, 0.3);
   }
 
-  .modal-link:hover {
-    background: linear-gradient(135deg, #9333ea, #db2777);
-  }
+      .modal-link:hover {
+        background: linear-gradient(135deg, #9333ea, #db2777);
+      }
+
+      /* Restaurar transiciones para las cards */
+      .certification-card {
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .certification-card.removing {
+        transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
 
   /* Estilos específicos para el modal de certificaciones */
   .modal-section {
