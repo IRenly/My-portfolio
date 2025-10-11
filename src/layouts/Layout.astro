@@ -30,9 +30,36 @@ const { description, title } = Astro.props;
 		<!-- Speed Insights -->
 		<SpeedInsights />
 		
-		<!-- JavaScript Cliente - Fuerza ejecución en producción -->
-		<script type="module" src="/src/scripts/scroll-reveal.js" is:inline></script>
-		<script type="module" src="/src/scripts/certifications-gesture.js" is:inline></script>
+		<!-- JavaScript Cliente - Se ejecuta en el navegador -->
+		<script src="/scripts/scroll-reveal-simple.js" is:inline></script>
+		<script src="/scripts/certifications-gesture-simple.js" is:inline></script>
+		<script is:inline>
+			// Inicializar cuando el DOM esté listo
+			document.addEventListener('DOMContentLoaded', () => {
+				setTimeout(() => {
+					// Inicializar scroll reveal
+					if (typeof initScrollReveal === 'function') {
+						initScrollReveal();
+					}
+					
+					// Inicializar certificaciones gesture
+					if (typeof initCertificationsGesture === 'function') {
+						initCertificationsGesture();
+					}
+					
+					// Manejar resize
+					let resizeTimeout;
+					window.addEventListener('resize', () => {
+						clearTimeout(resizeTimeout);
+						resizeTimeout = setTimeout(() => {
+							if (typeof handleResize === 'function') {
+								handleResize();
+							}
+						}, 250);
+					});
+				}, 500); // Aumentar delay para asegurar carga
+			});
+		</script>
 	</body>
 </html>
 
