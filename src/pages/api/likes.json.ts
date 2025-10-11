@@ -22,8 +22,11 @@ async function writeLikes(likes: number): Promise<void> {
 // GET - Obtener el número de likes
 export const GET: APIRoute = async () => {
   try {
-    const likes = await readLikes();
-    return new Response(JSON.stringify({ likes }), {
+    const likesData = await likesService.getLikes();
+    
+    return new Response(JSON.stringify({ 
+      likes: likesData.count 
+    }), {
       status: 200,
       headers: {
         'Content-Type': 'application/json',
@@ -31,47 +34,75 @@ export const GET: APIRoute = async () => {
       }
     });
   } catch (error) {
-    return new Response(JSON.stringify({ error: 'Failed to read likes' }), {
+    console.error('Error al obtener likes:', error);
+    
+    return new Response(JSON.stringify({ 
+      error: 'Failed to read likes',
+      likes: 0
+    }), {
       status: 500,
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type',
       }
     });
   }
 };
 
-// POST - Incrementar o decrementar likes
+// POST - Incrementar likes
 export const POST: APIRoute = async ({ request }) => {
   try {
     const body = await request.json();
     const action = body.action; // 'increment' o 'decrement'
     
-    const currentLikes = await readLikes();
-    let newLikes = currentLikes;
-    
     if (action === 'increment') {
-      newLikes = currentLikes + 1;
-    } else if (action === 'decrement' && currentLikes > 0) {
-      newLikes = currentLikes - 1;
+      const likesData = await likesService.incrementLikes();
+      
+      return new Response(JSON.stringify({ 
+        likes: likesData.count 
+      }), {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+        }
+      });
+    } else {
+      // Para decrement solo devolvemos el valor actual
+      const likesData = await likesService.getLikes();
+      
+      return new Response(JSON.stringify({ 
+        likes: likesData.count 
+      }), {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+        }
+      });
     }
-    
-    await writeLikes(newLikes);
-    
-    return new Response(JSON.stringify({ likes: newLikes }), {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    });
   } catch (error) {
-    return new Response(JSON.stringify({ error: 'Failed to update likes' }), {
+    console.error('Error al actualizar likes:', error);
+    
+    return new Response(JSON.stringify({ 
+      error: 'Failed to update likes',
+      likes: 0
+    }), {
       status: 500,
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type',
       }
     });
   }
 };
 
 export const prerender = false;
-
