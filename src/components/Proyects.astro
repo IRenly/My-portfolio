@@ -6,6 +6,7 @@ import Link from "./icons/Link.astro"
 import LinkButton from "./LinkButton.astro"
 import ReactIcon from './icons/ReactIcon.astro'
 import TailwindIcon from './icons/TailwindIcon.astro'
+import Code from './icons/Code.astro'
 
     const TAGS = {
         ANGULAR: {
@@ -32,6 +33,65 @@ import TailwindIcon from './icons/TailwindIcon.astro'
         icon: TailwindIcon,
         },
 
+        PYTHON: {
+        name: "Python",
+        class: "bg-[#3776ab] text-white hover:opacity-90",
+        icon: Code,
+        },
+
+        FASTAPI: {
+        name: "FastAPI",
+        class: "bg-[#009688] text-white hover:opacity-90",
+        icon: Code,
+        },
+
+        POSTGRESQL: {
+        name: "PostgreSQL",
+        class: "bg-[#336791] text-white hover:opacity-90",
+        icon: Code,
+        },
+
+        DOCKER: {
+        name: "Docker",
+        class: "bg-[#2496ed] text-white hover:opacity-90",
+        icon: Code,
+        },
+
+        FLUTTER: {
+        name: "Flutter",
+        class: "bg-[#02569b] text-white hover:opacity-90",
+        icon: Code,
+        },
+
+        LARAVEL: {
+        name: "Laravel",
+        class: "bg-[#ff2d20] text-white hover:opacity-90",
+        icon: Code,
+        },
+
+        PHP: {
+        name: "PHP",
+        class: "bg-[#777bb4] text-white hover:opacity-90",
+        icon: Code,
+        },
+
+        MYSQL: {
+        name: "MySQL",
+        class: "bg-[#4479a1] text-white hover:opacity-90",
+        icon: Code,
+        },
+
+        BOOTSTRAP: {
+        name: "Bootstrap",
+        class: "bg-[#7952b3] text-white hover:opacity-90",
+        icon: Code,
+        },
+
+        JQUERY: {
+        name: "jQuery",
+        class: "bg-[#0769ad] text-white hover:opacity-90",
+        icon: Code,
+        },
 
     }
 
@@ -57,57 +117,118 @@ import TailwindIcon from './icons/TailwindIcon.astro'
     image: "/projects/pokeapi.webp", 
     tags: [TAGS.REACT, TAGS.TAILWIND]
     },
+    {
+    title: "Sistema de Gestión de Espacios Físicos Académicos",
+    description: "Sistema completo de microservicios para administrar espacios físicos en instituciones educativas. Incluye gestión de usuarios, programas, asignaturas, cohortes, salones, horarios y notificaciones.",
+    link: null,
+    github: "https://github.com/IRenly/sistema-gestion-espacios",
+    image: "/projects/sistema-gestion.webp",
+    tags: [TAGS.PYTHON, TAGS.FASTAPI, TAGS.POSTGRESQL, TAGS.DOCKER, TAGS.FLUTTER]
+    },
+    {
+    title: "CliniYork - Sistema de Gestión para Clínicas Médicas",
+    description: "Sistema completo de gestión para clínicas médicas construido con Laravel. Incluye gestión de usuarios (pacientes, médicos, administradores), citas médicas, historial médico, dashboard con analíticas en tiempo real y calendario de citas.",
+    link: null,
+    github: "https://github.com/IRenly/cliniyork",
+    image: "/projects/cliniyork.webp",
+    tags: [TAGS.LARAVEL, TAGS.PHP, TAGS.MYSQL, TAGS.BOOTSTRAP, TAGS.JQUERY]
+    },
 ]
 ---
 
 
-<div class="projects-grid flex flex-col gap-y-16">
+<div class="projects-grid flex flex-col gap-y-12">
     {
-        PROJECTS.map(({ image, title, description, tags, link, github }) => (
-        <article class="project-item flex flex-col space-x-0 space-y-8 group md:flex-row md:space-x-8 md:space-y-0">
-    <div class="w-full md:w-1/2">
-        <div class="relative flex flex-col items-center col-span-6 row-span-5 gap-8 transition duration-500 ease-in-out transform shadow-xl overflow-clip rounded-xl sm:rounded-xl md:group-hover:-translate-y-1 md:group-hover:shadow-2xl lg:border lg:border-gray-800 lg:hover:border-gray-700 lg:hover:bg-gray-800/50">
-        <img alt="Recién llegado vs 5 años en Nueva Zelanda" class="object-cover object-top w-full h-56 transition duration-500 sm:h-full md:scale-110 md:group-hover:scale-105" loading="lazy" src={image} />
-        </div>
-    </div>
-    
-    <div class="w-full md:w-1/2 md:max-w-lg">
-        <h3 class="text-2xl font-bold text-gray-800 dark:text-gray-100">
-        {title}
-        </h3>
-        <div class="flex flex-wrap mt-2">
-        <ul class="flex flex-row mb-2 gap-x-2">
-            {tags.map((tag) => (
-                <li>
-                <span
-                    class={`flex gap-x-2 rounded-full text-xs ${tag.class} py-1 px-2 `}
-                >
-                    <tag.icon class="size-4 self-center" />
-                    {tag.name}
-                </span>
-                </li>
-            ))}
-            </ul>
+        PROJECTS.map(({ image, title, description, tags, link, github }, index) => (
+        <article class={`project-item group relative overflow-hidden rounded-2xl transition-all duration-700 ease-out hover:scale-[1.02] ${
+            index % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'
+        }`}>
             
-        <div class="mt-2 text-gray-700 dark:text-gray-400">{description}</div>
-        <footer class="flex items-end justify-start mt-4 gap-x-4">
-            {github && (
-                <LinkButton href={github}>
-                <GitHub class="size-6" />
-                Code
+            <!-- Card Container -->
+            <div class="relative bg-gradient-to-br from-white/5 to-white/10 backdrop-blur-xl border border-white/20 rounded-2xl p-6 md:p-8 shadow-2xl hover:shadow-amber-500/20 transition-all duration-500">
+                
+                <!-- Glow Effect -->
+                <div class="absolute inset-0 bg-gradient-to-r from-amber-400/10 via-fuchsia-400/10 to-cyan-400/10 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                
+                <!-- Content -->
+                <div class="relative z-10 flex flex-col md:flex-row gap-8 items-center">
                     
-                </LinkButton>
-            )}
-            {link && (
-                <LinkButton href={link}>
-                <Link class="size-4" />
-                Preview
-                </LinkButton>
-            )}
-            </footer>
-        </div>
-    </div>
-    </article>
+                    <!-- Image Section -->
+                    <div class="w-full md:w-1/2">
+                        <div class="relative group/image overflow-hidden rounded-xl bg-gradient-to-br from-gray-800/50 to-gray-900/50 p-4">
+                            <!-- Image Glow -->
+                            <div class="absolute inset-0 bg-gradient-to-r from-amber-400/20 via-fuchsia-400/20 to-cyan-400/20 rounded-xl opacity-0 group-hover/image:opacity-100 transition-opacity duration-500"></div>
+                            
+                            <img 
+                                alt={title}
+                                class="relative z-10 w-full h-64 md:h-72 object-cover rounded-lg transition-transform duration-500 group-hover/image:scale-105 shadow-xl" 
+                                loading="lazy" 
+                                src={image} 
+                            />
+                            
+                            <!-- Overlay on hover -->
+                            <div class="absolute inset-4 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover/image:opacity-100 transition-opacity duration-300 rounded-lg flex items-end justify-center pb-4">
+                                <div class="flex gap-2">
+                                    {link && (
+                                        <a href={link} target="_blank" rel="noopener noreferrer" 
+                                           class="bg-white/20 backdrop-blur-sm text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/30 transition-colors duration-200 flex items-center gap-2">
+                                            <Link class="size-4" />
+                                            Preview
+                                        </a>
+                                    )}
+                                    {github && (
+                                        <a href={github} target="_blank" rel="noopener noreferrer"
+                                           class="bg-white/20 backdrop-blur-sm text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/30 transition-colors duration-200 flex items-center gap-2">
+                                            <GitHub class="size-4" />
+                                            Code
+                                        </a>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Content Section -->
+                    <div class="w-full md:w-1/2 space-y-6">
+                        <!-- Title -->
+                        <h3 class="text-2xl md:text-3xl font-bold text-white group-hover:text-amber-400 transition-colors duration-300 leading-tight">
+                            {title}
+                        </h3>
+                        
+                        <!-- Description -->
+                        <p class="text-gray-300 text-lg leading-relaxed group-hover:text-gray-200 transition-colors duration-300">
+                            {description}
+                        </p>
+                        
+                        <!-- Tags -->
+                        <div class="flex flex-wrap gap-3">
+                            {tags.map((tag) => (
+                                <span class={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium ${tag.class} backdrop-blur-sm border border-white/20 hover:scale-105 transition-transform duration-200`}>
+                                    <tag.icon class="size-4" />
+                                    {tag.name}
+                                </span>
+                            ))}
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="flex flex-wrap gap-4 pt-2">
+                            {github && (
+                                <LinkButton href={github} class="group/btn">
+                                    <GitHub class="size-5 group-hover/btn:scale-110 transition-transform duration-200" />
+                                    <span>Ver Código</span>
+                                </LinkButton>
+                            )}
+                            {link && (
+                                <LinkButton href={link} class="group/btn bg-gradient-to-r from-amber-500/20 to-fuchsia-500/20 border-amber-500/30 text-amber-400 hover:from-amber-500/30 hover:to-fuchsia-500/30">
+                                    <Link class="size-5 group-hover/btn:scale-110 transition-transform duration-200" />
+                                    <span>Ver Proyecto</span>
+                                </LinkButton>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </article>
         ))
     }
     </div>

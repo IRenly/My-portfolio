@@ -560,6 +560,7 @@ const categories = [
       const modalIssuer = document.getElementById('modal-issuer')
       const modalDate = document.getElementById('modal-date')
       const modalCategoryText = document.getElementById('modal-category-text')
+      const modalCategoryBadge = document.getElementById('modal-category-badge')
        const modalDetails = document.getElementById('modal-details')
        const modalCertPreview = document.getElementById('modal-cert-preview')
 
@@ -567,36 +568,235 @@ const categories = [
        if (modalIssuer) modalIssuer.textContent = cert.issuer || 'Certificación'
        if (modalDate) modalDate.textContent = cert.date || 'Fecha no disponible'
        if (modalCategoryText) modalCategoryText.textContent = cert.category || 'General'
+       
+       // Aplicar colores de la card a la badge del modal
+       if (modalCategoryBadge && cert.color) {
+         modalCategoryBadge.style.borderColor = `${cert.color}40`
+         modalCategoryBadge.style.background = `${cert.color}10`
+         modalCategoryBadge.style.color = cert.color
+       }
        if (modalCertPreview && cert.imagePreview) {
          modalCertPreview.src = cert.imagePreview
          modalCertPreview.alt = cert.title
        }
 
-      // Actualizar detalles
+      // Actualizar detalles usando elementos DOM reales
       if (modalDetails) {
-        modalDetails.innerHTML = `
-          <div class="modal-section">
-            <h4 class="modal-section-title">Descripción</h4>
-            <p class="modal-section-content">${cert.description || 'Sin descripción disponible'}</p>
-          </div>
-          
-           ${cert.skills && cert.skills.length > 0 ? `
-           <div class="modal-section">
-             <h4 class="modal-section-title">Tecnologías</h4>
-             <div class="flex flex-wrap gap-2">
-               ${cert.skills.map(skill => `<span class="modal-tag">${skill}</span>`).join('')}
-             </div>
-           </div>
-           ` : ''}
-           
-           <div class="modal-section">
-             <h4 class="modal-section-title">Enlaces</h4>
-             <div class="flex flex-wrap gap-3">
-               ${cert.verifyUrl ? `<a href="${cert.verifyUrl}" target="_blank" class="modal-link">Ver Certificado</a>` : ''}
-               ${!cert.verifyUrl ? '<span class="text-gray-400">No hay enlaces disponibles</span>' : ''}
-             </div>
-           </div>
+        // Limpiar contenido previo
+        modalDetails.innerHTML = ''
+        
+        // Crear contenedor principal
+        const modalContainer = document.createElement('div')
+        modalContainer.className = 'cert-modal'
+        
+        // Crear sección de descripción
+        const descSection = document.createElement('div')
+        descSection.className = 'modal-section'
+        descSection.innerHTML = `
+          <h4 class="modal-section-title">Descripción</h4>
+          <p class="modal-section-content">${cert.description || 'Sin descripción disponible'}</p>
         `
+        modalContainer.appendChild(descSection)
+        
+        // Crear sección de tecnologías si existen
+        if (cert.skills && cert.skills.length > 0) {
+          const techSection = document.createElement('div')
+          techSection.className = 'modal-section'
+          
+          const skillsContainer = document.createElement('div')
+          skillsContainer.className = 'flex flex-wrap gap-2'
+          
+          cert.skills.forEach(skill => {
+            const skillTag = document.createElement('span')
+            skillTag.className = 'modal-tag'
+            skillTag.textContent = skill
+            
+            // Aplicar colores de la card a los tags de tecnologías
+            if (cert.color) {
+              skillTag.style.borderColor = `${cert.color}30`
+              skillTag.style.color = cert.color
+              skillTag.style.background = `${cert.color}08`
+            }
+            
+            skillsContainer.appendChild(skillTag)
+          })
+          
+          techSection.innerHTML = '<h4 class="modal-section-title">Tecnologías</h4>'
+          techSection.appendChild(skillsContainer)
+          modalContainer.appendChild(techSection)
+        }
+        
+        // Crear sección de enlaces
+        const linksSection = document.createElement('div')
+        linksSection.className = 'modal-section'
+        
+        const linksContainer = document.createElement('div')
+        linksContainer.className = 'flex flex-wrap gap-3'
+        
+        if (cert.verifyUrl) {
+          const verifyLink = document.createElement('a')
+          verifyLink.href = cert.verifyUrl
+          verifyLink.target = '_blank'
+          verifyLink.className = 'modal-link'
+          verifyLink.rel = 'noopener noreferrer'
+          verifyLink.innerHTML = `
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Verificar Credencial</span>
+          `
+          
+          // Aplicar colores de la card al botón de verificar
+          if (cert.color) {
+            verifyLink.style.background = `linear-gradient(135deg, ${cert.color}80, ${cert.color}60)`
+            verifyLink.style.borderColor = `${cert.color}40`
+          }
+          
+          linksContainer.appendChild(verifyLink)
+        } else {
+          const noLinks = document.createElement('span')
+          noLinks.className = 'text-gray-400'
+          noLinks.textContent = 'No hay enlaces disponibles'
+          linksContainer.appendChild(noLinks)
+        }
+        
+        linksSection.innerHTML = '<h4 class="modal-section-title">Enlaces</h4>'
+        linksSection.appendChild(linksContainer)
+        modalContainer.appendChild(linksSection)
+        
+        // Agregar el contenedor completo al modal
+        modalDetails.appendChild(modalContainer)
+        
+        // Inyectar estilos directamente si no están aplicándose
+        const existingStyles = document.getElementById('modal-dynamic-styles')
+        if (!existingStyles) {
+          const styleSheet = document.createElement('style')
+          styleSheet.id = 'modal-dynamic-styles'
+          styleSheet.textContent = `
+            #modal-details .cert-modal .modal-section {
+              margin-bottom: 0.75rem !important;
+              padding: 0.875rem !important;
+              background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.04) 0%, 
+                rgba(255, 255, 255, 0.02) 50%, 
+                rgba(255, 255, 255, 0.03) 100%) !important;
+              border: 1px solid rgba(255, 255, 255, 0.08) !important;
+              border-radius: 0.875rem !important;
+              backdrop-filter: blur(8px) saturate(110%) !important;
+              position: relative;
+              overflow: hidden;
+              box-shadow: 
+                0 2px 12px rgba(0, 0, 0, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+              transition: all 0.3s ease;
+            }
+            
+            #modal-details .cert-modal .modal-section:hover {
+              transform: translateY(-1px);
+              box-shadow: 
+                0 4px 16px rgba(0, 0, 0, 0.12),
+                inset 0 1px 0 rgba(255, 255, 255, 0.06);
+              border-color: rgba(255, 255, 255, 0.12);
+            }
+            
+            #modal-details .cert-modal .modal-section-title {
+              font-size: 0.95rem !important;
+              font-weight: 500 !important;
+              color: rgba(255, 255, 255, 0.9) !important;
+              margin-bottom: 0.5rem !important;
+              display: flex;
+              align-items: center;
+              gap: 0.5rem;
+              text-transform: uppercase;
+              letter-spacing: 0.03em;
+              position: relative;
+              padding-left: 0.25rem;
+            }
+            
+            #modal-details .cert-modal .modal-section-title::before {
+              content: '';
+              width: 3px;
+              height: 1.25rem;
+              background: linear-gradient(135deg, 
+                rgba(102, 126, 234, 0.6) 0%, 
+                rgba(118, 75, 162, 0.6) 100%);
+              border-radius: 2px;
+              box-shadow: 
+                0 1px 4px rgba(102, 126, 234, 0.2);
+              position: relative;
+              flex-shrink: 0;
+            }
+            
+            #modal-details .cert-modal .modal-section-content {
+              color: rgba(255, 255, 255, 0.8) !important;
+              line-height: 1.5;
+              text-align: justify;
+              font-size: 0.875rem;
+              font-weight: 400;
+              letter-spacing: 0.02em;
+              text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            }
+            
+            #modal-details .cert-modal .modal-tag {
+              display: inline-flex !important;
+              align-items: center;
+              gap: 0.25rem;
+              padding: 0.25rem 0.625rem !important;
+              background: linear-gradient(135deg, 
+                rgba(102, 126, 234, 0.08) 0%, 
+                rgba(118, 75, 162, 0.06) 100%) !important;
+              border: 1px solid rgba(102, 126, 234, 0.15) !important;
+              border-radius: 1rem !important;
+              color: rgba(165, 180, 252, 0.9) !important;
+              font-size: 0.75rem;
+              font-weight: 400;
+              margin: 0.2rem 0.4rem 0.2rem 0;
+              transition: all 0.3s ease;
+              backdrop-filter: blur(6px) saturate(110%);
+              position: relative;
+              overflow: hidden;
+              box-shadow: 
+                0 1px 4px rgba(102, 126, 234, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.04);
+            }
+            
+            #modal-details .cert-modal .modal-tag::after {
+              content: ' ⚡';
+              font-size: 0.65rem;
+              opacity: 0.6;
+            }
+            
+            #modal-details .cert-modal .modal-link {
+              display: inline-flex !important;
+              align-items: center;
+              gap: 0.375rem;
+              padding: 0.625rem 1rem !important;
+              background: linear-gradient(135deg, 
+                rgba(102, 126, 234, 0.8) 0%, 
+                rgba(118, 75, 162, 0.8) 100%) !important;
+              border: 1px solid rgba(255, 255, 255, 0.08);
+              border-radius: 0.875rem !important;
+              color: white !important;
+              text-decoration: none;
+              font-weight: 500;
+              font-size: 0.85rem;
+              letter-spacing: 0.02em;
+              transition: all 0.3s ease;
+              position: relative;
+              overflow: hidden;
+              box-shadow: 
+                0 4px 12px rgba(102, 126, 234, 0.2),
+                0 2px 6px rgba(118, 75, 162, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            }
+            
+            #modal-details .cert-modal .modal-link span::after {
+              content: ' 🔗';
+              font-size: 0.75rem;
+            }
+          `
+          document.head.appendChild(styleSheet)
+        }
       }
 
       modal.classList.add('show')
@@ -1136,6 +1336,8 @@ const categories = [
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.3s;
+    padding: 1rem;
+    box-sizing: border-box;
   }
 
   .cert-modal.show {
@@ -1152,39 +1354,53 @@ const categories = [
 
   .modal-content {
     position: relative;
-    width: 90%;
-    max-width: 650px;
-    max-height: 90vh;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 1.5rem;
-    backdrop-filter: blur(30px);
+    width: 95%;
+    max-width: 600px;
+    max-height: 95vh;
+    background: linear-gradient(135deg, 
+      rgba(255, 255, 255, 0.18) 0%, 
+      rgba(255, 255, 255, 0.08) 50%, 
+      rgba(255, 255, 255, 0.12) 100%);
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    border-radius: 2rem;
+    backdrop-filter: blur(40px) saturate(180%);
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    box-shadow: 
+      0 25px 50px rgba(0, 0, 0, 0.25),
+      0 12px 25px rgba(0, 0, 0, 0.15),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
   }
 
   .modal-close {
     position: absolute;
-    top: 1rem;
-    right: 1rem;
-    width: 2.5rem;
-    height: 2.5rem;
+    top: 1.25rem;
+    right: 1.25rem;
+    width: 3rem;
+    height: 3rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.12);
+    border: 2px solid rgba(255, 255, 255, 0.15);
     border-radius: 50%;
     color: white;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     z-index: 10;
+    backdrop-filter: blur(10px);
   }
 
   .modal-close:hover {
     background: rgba(255, 255, 255, 0.2);
-    transform: rotate(90deg);
+    border-color: rgba(255, 255, 255, 0.25);
+    transform: rotate(90deg) scale(1.1);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  }
+
+  .modal-close:active {
+    transform: rotate(90deg) scale(0.95);
   }
 
   /* ===== NUEVO DISEÑO DEL MODAL ===== */
@@ -1192,21 +1408,21 @@ const categories = [
   /* Hero de la imagen - ALTURA FIJA para consistencia */
   .modal-hero {
     position: relative;
-    padding: 1.5rem;
+    padding: 1rem;
     display: flex;
     align-items: center;
     justify-content: center;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    min-height: 320px;
-    max-height: 320px;
+    min-height: 200px;
+    max-height: 200px;
     flex-shrink: 0;
   }
 
   .modal-cert-preview {
     width: 100%;
-    max-width: 500px;
+    max-width: 300px;
     height: 100%;
-    max-height: 280px;
+    max-height: 180px;
     object-fit: contain;
     border-radius: 0.75rem;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
@@ -1214,7 +1430,7 @@ const categories = [
 
   /* Sección de información */
   .modal-info-section {
-    padding: 1.5rem 2rem;
+    padding: 0.75rem 1.25rem;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     flex-shrink: 0;
   }
@@ -1236,11 +1452,13 @@ const categories = [
   }
 
   .modal-title {
-    font-size: 1.75rem;
-    font-weight: bold;
+    font-size: 1.5rem;
+    font-weight: 600;
     color: white;
     margin-bottom: 0.5rem;
-    line-height: 1.2;
+    line-height: 1.3;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    opacity: 1 !important;
   }
 
   .modal-issuer {
@@ -1257,8 +1475,8 @@ const categories = [
 
   /* Contenido detallado */
   .modal-details {
-    padding: 1.5rem 2rem 2rem;
-    max-height: 380px;
+    padding: 0.75rem 1.25rem 1rem;
+    max-height: 400px;
     overflow-y: auto;
     flex: 1;
     min-height: 0;
@@ -1283,7 +1501,12 @@ const categories = [
   }
 
   .modal-section {
-    margin-bottom: 1.75rem;
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 1.25rem;
+    backdrop-filter: blur(10px);
   }
 
   .modal-section:last-of-type {
@@ -1291,21 +1514,24 @@ const categories = [
   }
 
   .modal-section-title {
-    font-size: 1rem;
-    font-weight: 600;
+    font-size: 1.125rem;
+    font-weight: 700;
     color: white;
-    margin-bottom: 0.75rem;
+    margin-bottom: 1rem;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
   }
 
   .modal-section-title::before {
     content: '';
-    width: 4px;
-    height: 1rem;
-    background: linear-gradient(to bottom, #a855f7, #ec4899);
-    border-radius: 2px;
+    width: 5px;
+    height: 1.5rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 3px;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
   }
 
   .modal-description {
@@ -1323,42 +1549,348 @@ const categories = [
   }
 
   .modal-tag {
-    display: inline-block;
-    padding: 0.375rem 0.75rem;
-    background: rgba(168, 85, 247, 0.2);
-    border: 1px solid rgba(168, 85, 247, 0.3);
-    border-radius: 1rem;
-    color: #c084fc;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.125rem;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+    border: 1px solid rgba(102, 126, 234, 0.3);
+    border-radius: 1.5rem;
+    color: #a5b4fc;
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin: 0.375rem 0.75rem 0.375rem 0;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .modal-tag::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transition: left 0.5s ease;
+  }
+
+  .modal-tag:hover::before {
+    left: 100%;
   }
 
   .modal-tag:hover {
-    background: rgba(168, 85, 247, 0.3);
-    border-color: rgba(168, 85, 247, 0.5);
-    transform: translateY(-1px);
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.25) 0%, rgba(118, 75, 162, 0.25) 100%);
+    border-color: rgba(102, 126, 234, 0.5);
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    color: white;
+  }
+
+  .modal-tag::after {
+    content: '⚡';
+    font-size: 0.75rem;
+    opacity: 0.7;
   }
 
   .modal-link {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1.25rem;
-    background: linear-gradient(135deg, #a855f7, #ec4899);
-    border: none;
-    border-radius: 0.75rem;
+    gap: 0.75rem;
+    padding: 1rem 1.75rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
     color: white;
     text-decoration: none;
-    font-weight: 600;
-    font-size: 0.875rem;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(168, 85, 247, 0.3);
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.025em;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 
+      0 8px 32px rgba(102, 126, 234, 0.4),
+      0 4px 16px rgba(118, 75, 162, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    position: relative;
+    overflow: hidden;
   }
 
-      .modal-link:hover {
-        background: linear-gradient(135deg, #9333ea, #db2777);
-      }
+  .modal-link::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.6s ease;
+  }
+
+  .modal-link:hover::before {
+    left: 100%;
+  }
+
+  .modal-link:hover {
+    background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 
+      0 12px 40px rgba(102, 126, 234, 0.5),
+      0 6px 20px rgba(118, 75, 162, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+
+  .modal-link:active {
+    transform: translateY(-1px) scale(0.98);
+  }
+
+  .modal-link::after {
+    content: '🔗';
+    font-size: 1rem;
+    margin-left: 0.25rem;
+  }
+
+  /* Estilos específicos para el modal de certificaciones - SIN SCOPE */
+  #modal-details .cert-modal .modal-section {
+    margin-bottom: 0.75rem !important;
+    padding: 0.875rem !important;
+    background: linear-gradient(135deg, 
+      rgba(255, 255, 255, 0.04) 0%, 
+      rgba(255, 255, 255, 0.02) 50%, 
+      rgba(255, 255, 255, 0.03) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 0.875rem !important;
+    backdrop-filter: blur(8px) saturate(110%) !important;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 
+      0 2px 12px rgba(0, 0, 0, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+    transition: all 0.3s ease;
+  }
+
+  #modal-details .cert-modal .modal-section:hover {
+    transform: translateY(-1px);
+    box-shadow: 
+      0 4px 16px rgba(0, 0, 0, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  #modal-details .cert-modal .modal-section:last-of-type {
+    margin-bottom: 0;
+  }
+
+  #modal-details .cert-modal .modal-section-title {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    position: relative;
+    padding-left: 0.25rem;
+  }
+
+  #modal-details .cert-modal .modal-section-title::before {
+    content: '';
+    width: 3px;
+    height: 1.25rem;
+    background: linear-gradient(135deg, 
+      rgba(102, 126, 234, 0.6) 0%, 
+      rgba(118, 75, 162, 0.6) 100%);
+    border-radius: 2px;
+    box-shadow: 
+      0 1px 4px rgba(102, 126, 234, 0.2);
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  #modal-details .cert-modal .modal-section-title::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, 
+      rgba(168, 85, 247, 0.3), 
+      transparent);
+    z-index: -1;
+  }
+
+  #modal-details .cert-modal .modal-section-content {
+    color: rgba(255, 255, 255, 0.8);
+    line-height: 1.5;
+    text-align: justify;
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  }
+
+  #modal-details .cert-modal .modal-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.625rem;
+    background: linear-gradient(135deg, 
+      rgba(102, 126, 234, 0.08) 0%, 
+      rgba(118, 75, 162, 0.06) 100%);
+    border: 1px solid rgba(102, 126, 234, 0.15);
+    border-radius: 1rem;
+    color: rgba(165, 180, 252, 0.9);
+    font-size: 0.75rem;
+    font-weight: 400;
+    margin: 0.2rem 0.4rem 0.2rem 0;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(6px) saturate(110%);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 
+      0 1px 4px rgba(102, 126, 234, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  #modal-details .cert-modal .modal-tag::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+  }
+
+  #modal-details .cert-modal .modal-tag:hover::before {
+    left: 100%;
+  }
+
+  #modal-details .cert-modal .modal-tag:hover {
+    background: linear-gradient(135deg, 
+      rgba(168, 85, 247, 0.3) 0%, 
+      rgba(236, 72, 153, 0.25) 50%, 
+      rgba(59, 130, 246, 0.3) 100%);
+    border-color: rgba(168, 85, 247, 0.5);
+    transform: translateY(-3px) scale(1.08);
+    box-shadow: 
+      0 8px 25px rgba(168, 85, 247, 0.3),
+      0 4px 12px rgba(236, 72, 153, 0.2);
+    color: white;
+  }
+
+  #modal-details .cert-modal .modal-tag::after {
+    content: ' ⚡';
+    font-size: 0.65rem;
+    opacity: 0.6;
+  }
+
+  #modal-details .cert-modal .modal-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.625rem 1rem;
+    background: linear-gradient(135deg, 
+      rgba(102, 126, 234, 0.8) 0%, 
+      rgba(118, 75, 162, 0.8) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0.875rem;
+    color: white;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 
+      0 4px 12px rgba(102, 126, 234, 0.2),
+      0 2px 6px rgba(118, 75, 162, 0.15),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+
+  #modal-details .cert-modal .modal-link::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 2px;
+    background: linear-gradient(135deg, 
+      rgba(255, 255, 255, 0.3), 
+      rgba(255, 255, 255, 0.1), 
+      rgba(255, 255, 255, 0.2));
+    border-radius: inherit;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  #modal-details .cert-modal .modal-link::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, 
+      transparent, 
+      rgba(255, 255, 255, 0.3), 
+      transparent);
+    transition: left 0.6s ease;
+  }
+
+  #modal-details .cert-modal .modal-link:hover::before {
+    opacity: 1;
+  }
+
+  #modal-details .cert-modal .modal-link:hover::after {
+    left: 100%;
+  }
+
+  #modal-details .cert-modal .modal-link:hover {
+    background: linear-gradient(135deg, 
+      #5a67d8 0%, 
+      #6b46c1 50%, 
+      #e879f9 100%);
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 
+      0 16px 50px rgba(102, 126, 234, 0.5),
+      0 8px 25px rgba(118, 75, 162, 0.4),
+      0 4px 12px rgba(240, 147, 251, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+
+  #modal-details .cert-modal .modal-link:active {
+    transform: translateY(-2px) scale(0.98);
+  }
+
+  #modal-details .cert-modal .modal-link span {
+    position: relative;
+    z-index: 2;
+  }
+
+  #modal-details .cert-modal .modal-link span::after {
+    content: ' 🔗';
+    font-size: 0.75rem;
+  }
+
+  /* Icono del botón con animación */
+  #modal-details .cert-modal .modal-link svg {
+    transition: transform 0.3s ease;
+    position: relative;
+    z-index: 2;
+  }
+
+  #modal-details .cert-modal .modal-link:hover svg {
+    transform: scale(1.1) rotate(5deg);
+  }
 
       /* Restaurar transiciones para las cards */
       .certification-card {
